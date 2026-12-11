@@ -1,0 +1,15 @@
+{
+  "dengue": {
+    "ok": true,
+    "auc": 0.731, "thr": 0.20, "recall": 0.839, "prec": 0.421, "f1": 0.561,
+    "gbt": {"auc": 0.672, "recall": 0.696, "prec": 0.387, "f1": 0.497},
+    "importances": [["prov_idx", 0.218], ["tasa_prom4", 0.183], ["se", 0.123], ["tasa_actual", 0.099], ["tasa_lag1", 0.079], ["tasa_lag2", 0.072], ["lluvia_acum8", 0.070], ["temp_actual", 0.068]]
+  },
+  "leptospirosis": {
+    "ok": false,
+    "auc": 0.482, "recall": 0.82, "prec": 0.48, "f1": 0.60,
+    "gbt": {"auc": 0.468, "recall": 0.29, "prec": 0.38, "f1": 0.33},
+    "importances": [],
+    "nota": "El AUC 0.48 es como el azar. La leptospirosis es muy rara (121 positivos en 4 años) y la serie tiene huecos: no hay patrón que aprender. Se presenta como vigilancia, no como predicción."
+  }
+}

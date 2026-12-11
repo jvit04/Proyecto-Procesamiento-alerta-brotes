@@ -1,0 +1,95 @@
+# ============================================================================
+#  Stack Big Data del sistema de alerta de brotes  (Docker Compose)
+#  Levanta de un golpe: HDFS (bodega) + Kafka (banda) + Spark (obreros).
+#  Afinado para una laptop de 12 GB de RAM (límites de memoria por servicio).
+#
+#  Encender:   docker compose up -d        (desde la carpeta docker/)
+#  Apagar:     docker compose down
+#  Ver estado: docker compose ps
+# ============================================================================
+
+services:
+
+  # ---- HDFS: la BODEGA de datos (jefe de almacén) -------------------------
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    env_file: ./hadoop.env
+    environment:
+      - CLUSTER_NAME=alerta-brotes
+    ports:
+      - "9870:9870"   # panel web de HDFS  ->  http://localhost:9870
+      - "9000:9000"   # puerto de datos (por donde entra/sale la información)
+    volumes:
+      - hdfs_namenode:/hadoop/dfs/name
+      - ../data:/data_host:ro   # tus datos locales, para cargarlos a HDFS
+    mem_limit: 1g
+
+  # ---- HDFS: el OBRERO de almacén (guarda los bloques de verdad) ----------
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    env_file: ./hadoop.env
+    environment:
+      - SERVICE_PRECONDITION=namenode:9870   # espera a que el jefe esté listo
+    volumes:
+      - hdfs_datanode:/hadoop/dfs/data
+    depends_on:
+      - namenode
+    mem_limit: 1g
+
+  # ---- Kafka: la BANDA TRANSPORTADORA de mensajes en vivo -----------------
+  #  Modo KRaft: Kafka moderno, sin necesitar Zookeeper aparte (ahorra RAM).
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: kafka
+    ports:
+      - "29092:29092"   # acceso desde tu Windows (productores/consumidores)
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
+    mem_limit: 1g
+
+  # ---- Spark: el JEFE de los obreros (reparte el trabajo) -----------------
+  spark-master:
+    build: ./spark                       # imagen apache/spark + numpy/pandas (ver spark/Dockerfile)
+    image: alerta-brotes-spark:3.5.1
+    container_name: spark-master
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    ports:
+      - "8080:8080"   # panel web de Spark  ->  http://localhost:8080
+      - "7077:7077"   # puerto del master (por donde se conectan los obreros)
+    volumes:
+      - ../:/app      # TODO el proyecto queda visible dentro, en /app
+    mem_limit: 1g
+
+  # ---- Spark: el OBRERO que procesa y entrena el modelo -------------------
+  spark-worker:
+    build: ./spark                       # misma imagen con numpy/pandas
+    image: alerta-brotes-spark:3.5.1
+    container_name: spark-worker
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      - SPARK_WORKER_MEMORY=2g   # memoria que el obrero dedica a procesar
+      - SPARK_WORKER_CORES=2     # núcleos de CPU que usa
+    volumes:
+      - ../:/app
+    depends_on:
+      - spark-master
+    mem_limit: 3g
+
+# Volúmenes = discos persistentes de la bodega (los datos NO se borran al apagar).
+volumes:
+  hdfs_namenode:
+  hdfs_datanode:
