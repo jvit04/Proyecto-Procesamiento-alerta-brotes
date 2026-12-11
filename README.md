@@ -80,3 +80,4 @@ python src/ingesta/descargar_gacetas.py
 En la app ciudadana, el **estado de intervención** (fumigación recomendada / en proceso /
 ya fumigada) es **simulado para la demostración** — el MSP no publica ese dato. El resto
 (riesgo por provincia) proviene del modelo con datos reales.
+# Vedetta-alerta-brotes
