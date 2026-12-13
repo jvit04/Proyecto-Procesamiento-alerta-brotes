@@ -1,0 +1,16 @@
+# Dependencias Python para correr la ingesta, procesamiento y streaming
+# fuera de los contenedores Spark. Instalar con:
+#     pip install -r requirements.txt
+#
+# PySpark no se lista: el procesamiento Spark corre dentro del contenedor
+# spark-master (ver docker/docker-compose.yml y docker/spark/Dockerfile,
+# que ya incluye pyspark, numpy y pandas).
+
+# Extraccion de tablas de los PDF del MSP (seccion 3.6 del examen).
+pdfplumber>=0.10
+
+# Google Earth Engine: lluvia CHIRPS y agua estancada Sentinel-1 (seccion 3.2).
+earthengine-api>=0.1.380
+
+# Productores y consumidores de Kafka (seccion 4.3).
+kafka-python>=2.0
