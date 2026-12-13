@@ -1,0 +1,76 @@
+{
+  "enfermedad": "leptospirosis",
+  "ok": true,
+  "ganador": "RandomForest",
+  "umbral": 0.15,
+  "train": "2020-2023",
+  "validacion": "2024",
+  "prueba": "2025-2026",
+  "auc": 0.606,
+  "recall": 0.618,
+  "prec": 0.556,
+  "f1": 0.586,
+  "tp": 89,
+  "fn": 55,
+  "fp": 71,
+  "tn": 97,
+  "otro": {
+    "nombre": "GBT",
+    "auc": 0.465,
+    "recall": 0.181,
+    "prec": 0.464,
+    "f1": 0.26,
+    "umbral": 0.1
+  },
+  "importances": [
+    [
+      "prov_idx",
+      0.1715
+    ],
+    [
+      "densidad_hab",
+      0.1016
+    ],
+    [
+      "se",
+      0.095
+    ],
+    [
+      "agua_actual",
+      0.0688
+    ],
+    [
+      "lluvia_acum8",
+      0.0631
+    ],
+    [
+      "temp_prom4",
+      0.0605
+    ],
+    [
+      "lluvia_actual",
+      0.0583
+    ],
+    [
+      "lluvia_lag4",
+      0.0579
+    ],
+    [
+      "lluvia_lag3",
+      0.0568
+    ],
+    [
+      "lluvia_lag2",
+      0.0469
+    ],
+    [
+      "tasa_prom4",
+      0.0408
+    ],
+    [
+      "lluvia_lag1",
+      0.0397
+    ]
+  ],
+  "nota": null
+}

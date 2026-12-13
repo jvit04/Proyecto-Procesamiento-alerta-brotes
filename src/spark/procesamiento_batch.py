@@ -214,7 +214,7 @@ def main():
 
     spark = (
         SparkSession.builder
-        .appName("Vedetta-Procesamiento-Batch")
+        .appName("Visio-Procesamiento-Batch")
         .config("spark.sql.shuffle.partitions", "4")
         .getOrCreate()
     )
@@ -226,7 +226,7 @@ def main():
 
     try:
         print("\n========================================")
-        print(" VEDETTA - Procesamiento Batch")
+        print(" VISIO - Procesamiento Batch")
         print("========================================")
 
         for nombre in DATASETS:
