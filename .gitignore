@@ -34,3 +34,10 @@ models/
 
 # Archivos comprimidos
 *.zip
+# VISIO - Archivos generados durante la ejecución
+dashboard/assets/alertas_live_v3.json
+docs/logs/
+
+# Archivos comprimidos
+*.zip
+*.tar.gz
