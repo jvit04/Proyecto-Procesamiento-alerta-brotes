@@ -1,0 +1,139 @@
+{
+  "dengue": {
+    "ok": true,
+    "ganador": "RandomForest",
+    "umbral": 0.3,
+    "auc": 0.811,
+    "thr": 0.3,
+    "recall": 0.897,
+    "prec": 0.489,
+    "f1": 0.633,
+    "tp": 487,
+    "fn": 56,
+    "fp": 508,
+    "tn": 561,
+    "gbt": {
+      "auc": 0.778,
+      "recall": 0.906,
+      "prec": 0.439,
+      "f1": 0.592
+    },
+    "importances": [
+      [
+        "prov_idx",
+        0.1321
+      ],
+      [
+        "tasa_prom4",
+        0.1081
+      ],
+      [
+        "tasa_actual",
+        0.1048
+      ],
+      [
+        "tasa_lag2",
+        0.0719
+      ],
+      [
+        "tasa_lag1",
+        0.0704
+      ],
+      [
+        "hum_prom4",
+        0.0646
+      ],
+      [
+        "temp_prom4",
+        0.0536
+      ],
+      [
+        "se",
+        0.0531
+      ],
+      [
+        "lluvia_acum8",
+        0.0507
+      ],
+      [
+        "temp_actual",
+        0.0507
+      ],
+      [
+        "hum_actual",
+        0.0436
+      ],
+      [
+        "agua_actual",
+        0.0413
+      ]
+    ],
+    "nota_recall": "Priorizamos recall porque en salud pública perder un brote tiene un costo mucho mayor que una falsa alarma: una alarma extra se resuelve con una brigada de verificación; una omisión deja al MSP sin tiempo de reaccionar."
+  },
+  "leptospirosis": {
+    "ok": true,
+    "ganador": "RandomForest",
+    "umbral": 0.15,
+    "auc": 0.606,
+    "recall": 0.618,
+    "prec": 0.556,
+    "f1": 0.586,
+    "gbt": {
+      "auc": 0.465,
+      "recall": 0.181,
+      "prec": 0.464,
+      "f1": 0.26
+    },
+    "importances": [
+      [
+        "prov_idx",
+        0.1715
+      ],
+      [
+        "densidad_hab",
+        0.1016
+      ],
+      [
+        "se",
+        0.095
+      ],
+      [
+        "agua_actual",
+        0.0688
+      ],
+      [
+        "lluvia_acum8",
+        0.0631
+      ],
+      [
+        "temp_prom4",
+        0.0605
+      ],
+      [
+        "lluvia_actual",
+        0.0583
+      ],
+      [
+        "lluvia_lag4",
+        0.0579
+      ],
+      [
+        "lluvia_lag3",
+        0.0568
+      ],
+      [
+        "lluvia_lag2",
+        0.0469
+      ],
+      [
+        "tasa_prom4",
+        0.0408
+      ],
+      [
+        "lluvia_lag1",
+        0.0397
+      ]
+    ],
+    "nota": null
+  }
+}

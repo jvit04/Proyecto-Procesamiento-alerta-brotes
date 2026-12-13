@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Inteligencia epidemiológica de Ecuador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* La paleta vive en un solo :root mas abajo (sistema Vigia). */
+  *{box-sizing:border-box} html,body{margin:0} html{scroll-behavior:smooth}
+  body{font-family:'Manrope',system-ui,sans-serif;background:
+    radial-gradient(1100px 560px at 84% -8%, #E9F3EF 0%, rgba(233,243,239,0) 55%), var(--canvas);
+    color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  h1,h2,h3{font-family:'Manrope',sans-serif}
+  a{color:inherit;text-decoration:none}
+  /* header */
+  header{position:sticky;top:0;z-index:30;backdrop-filter:saturate(1.3) blur(10px);
+    background:rgba(255,255,255,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:20px;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-family:'Manrope';letter-spacing:-.2px}
+  .logo{width:33px;height:33px;border-radius:10px;background:linear-gradient(145deg,var(--teal),var(--teal-d));
+    position:relative;box-shadow:0 6px 16px -6px rgba(14,124,102,.6)}
+  .logo::before{content:"";position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:#fff}
+  .logo::after{content:"";position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;
+    background:rgba(255,255,255,.55);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+  .brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.3px;font-family:'Manrope'}
+  nav{display:flex;gap:2px;margin-left:6px}
+  nav a{padding:8px 13px;border-radius:9px;font-size:13.5px;color:var(--muted);font-weight:500;cursor:pointer}
+  nav a.on,nav a:hover{background:var(--teal-soft);color:var(--teal-d)}
+  .spacer{flex:1}
+  .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--muted);background:#fff}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(23,163,74,.16)}
+  /* segmented */
+  .seg{display:inline-flex;background:#EEF1F5;border-radius:12px;padding:4px;gap:3px}
+  .seg button{border:0;background:none;font:600 13.5px 'Manrope';color:var(--muted);padding:8px 16px;border-radius:9px;cursor:pointer;transition:.15s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-sm)}
+  .seg button.on.lep{color:#9A3412}
+  /* sections */
+  section{scroll-margin-top:84px}
+  .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:46px 0 18px}
+  .sec-h .t{font-size:13px;font-weight:600;color:var(--teal-d);letter-spacing:.3px;text-transform:uppercase}
+  .sec-h h2{font-size:27px;letter-spacing:-.6px;margin:6px 0 0}
+  .sec-h p{margin:5px 0 0;color:var(--muted);font-size:14px;max-width:46ch}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.02fr 1fr;gap:24px;padding:40px 0 4px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--teal-d);background:var(--teal-soft);padding:6px 12px;border-radius:30px}
+  h1{font-size:40px;line-height:1.07;letter-spacing:-1px;margin:16px 0 12px;font-weight:700}
+  .lead{font-size:15.5px;line-height:1.6;color:var(--muted);max-width:30em;margin:0 0 20px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--sh-sm)}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:500}
+  .stat .v{font-family:'Manrope';font-size:28px;font-weight:700;letter-spacing:-.5px;margin-top:6px;line-height:1}
+  .stat .s{font-size:11.5px;color:var(--faint);margin-top:5px}
+  .stat .v.tl{color:var(--teal-d)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+  .ch{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 2px}
+  .ch h3{margin:0;font-size:15px;font-weight:600} .ch span{font-size:12.5px;color:var(--faint)}
+  #map{width:100%;height:372px;display:block}
+  .prov{stroke:#fff;stroke-width:.8;cursor:pointer;transition:opacity .15s,filter .15s}
+  .prov:hover{opacity:.9;filter:brightness(1.08)}
+  .maplg{display:flex;align-items:center;gap:13px;padding:4px 20px 16px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .maplg .k{display:flex;align-items:center;gap:6px} .maplg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  /* ranking */
+  .rank{display:grid;grid-template-columns:1fr 1fr;gap:9px 30px;padding:4px 22px 20px}
+  .row{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:11px}
+  .row .n{font-size:11.5px;color:var(--faint)} .row .nm{font-size:13px;font-weight:500}
+  .track{height:7px;background:#EFF2F6;border-radius:6px;overflow:hidden;margin-top:4px}
+  .fill{height:100%;border-radius:6px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .pct{font-family:'Manrope';font-size:13px;font-weight:600;min-width:38px;text-align:right}
+  /* explorador */
+  .selbar{display:flex;align-items:center;gap:10px;padding:14px 20px 0}
+  select{font:500 13.5px 'Manrope';color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+  #chart{width:100%;height:270px;display:block}
+  .clg{display:flex;gap:16px;padding:2px 22px 18px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .clg .k{display:flex;align-items:center;gap:6px}
+  /* modelo */
+  .banner{display:flex;align-items:center;gap:13px;padding:15px 18px;border-radius:14px;font-size:13.5px;margin-bottom:18px;border:1px solid}
+  .banner.ok{background:#EAF7F0;border-color:#CDEBDC;color:#0A5A49}
+  .banner.warn{background:#FEF3E7;border-color:#FAD9B0;color:#9A3412}
+  .banner b{font-weight:700}
+  .bi{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:17px}
+  .banner.ok .bi{background:#D4EEE1} .banner.warn .bi{background:#FAE2C4}
+  .mgrid{display:grid;grid-template-columns:260px 1fr;gap:22px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .met{background:#F7F9FB;border:1px solid var(--line);border-radius:12px;padding:13px}
+  .met .k{font-size:11.5px;color:var(--muted)} .met .v{font-family:'Manrope';font-size:23px;font-weight:700;margin-top:3px}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #gauge{width:220px;height:140px}
+  .gv{font-family:'Manrope';font-size:30px;font-weight:700;margin-top:-30px}
+  .gl{font-size:12px;color:var(--muted);margin-top:2px}
+  .imp{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  .ir{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:10px;font-size:12.5px}
+  .ir .b{height:9px;background:#EFF2F6;border-radius:5px;overflow:hidden}
+  .ir .bf{height:100%;background:linear-gradient(90deg,#0E9F6E,#19C98C);border-radius:5px;animation:grow 1s both}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+  .cmpc{border:1px solid var(--line);border-radius:14px;padding:16px}
+  .cmpc .nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .cmpc .au{font-family:'Manrope';font-size:34px;font-weight:700;margin:8px 0 2px}
+  .tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px}
+  .tag.g{background:#E6F6EC;color:#17803B} .tag.r{background:#FBE9E9;color:#C0392B}
+  /* enfermedades */
+  .edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .disease{padding:4px}
+  .dhead{display:flex;align-items:center;gap:12px;padding:20px 22px 6px}
+  .dhead .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:23px;flex:none}
+  .dhead h3{margin:0;font-size:18px} .dhead .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .acc{border-top:1px solid var(--line);margin:0 22px} .acc:first-of-type{border-top:0}
+  .acc button{width:100%;background:none;border:0;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 0;font:600 13.5px 'Manrope';color:var(--ink);cursor:pointer;text-align:left}
+  .acc .body{font-size:13px;line-height:1.6;color:var(--muted);max-height:0;overflow:hidden;transition:max-height .3s,padding .3s}
+  .acc.open .body{max-height:280px;padding-bottom:14px}
+  .acc .ar{transition:transform .25s;color:var(--faint)} .acc.open .ar{transform:rotate(180deg)}
+  .acc .body b{color:var(--ink)}
+  /* reportes */
+  .rep{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}
+  .rep-actions{display:flex;flex-direction:column;gap:12px}
+  .btn{display:flex;align-items:center;gap:12px;padding:15px 18px;border-radius:13px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;font:600 14px 'Manrope';color:var(--ink);transition:.15s;text-align:left;width:100%}
+  .btn:hover{border-color:var(--teal);box-shadow:0 8px 20px -12px rgba(14,124,102,.5);transform:translateY(-1px)}
+  .btn .bi2{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:18px;background:var(--teal-soft);color:var(--teal-d)}
+  .btn small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+  .repmock{border:1px solid var(--line);border-radius:16px;padding:22px;background:
+    linear-gradient(180deg,#fff,#FAFBFC);box-shadow:var(--sh)}
+  .repmock .rt{font-family:'Manrope';font-weight:700;font-size:15px}
+  .repmock .rl{height:8px;background:#EEF1F5;border-radius:5px;margin:9px 0}
+  .repmock .rl.s{width:60%} .repmock .rl.m{width:85%}
+  .repmock .rbars{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:14px}
+  .repmock .rbars span{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#19C98C,#0E9F6E)}
+  /* app ciudadana */
+  .appsec{display:grid;grid-template-columns:300px 1fr;gap:34px;align-items:center}
+  .phone{width:280px;height:560px;border-radius:38px;background:#0E1726;padding:12px;box-shadow:0 40px 80px -30px rgba(14,23,38,.6);margin:0 auto}
+  .screen{background:#F3F5F8;border-radius:28px;height:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#0E1726;border-radius:0 0 16px 16px;z-index:5}
+  .ptop{background:linear-gradient(145deg,var(--teal),var(--teal-d));color:#fff;padding:36px 18px 18px}
+  .ptop .pt{font-family:'Manrope';font-weight:700;font-size:16px}
+  .ptop .ps{font-size:11.5px;opacity:.85;margin-top:2px}
+  .pbody{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+  .alert{background:#fff;border-radius:14px;padding:12px;box-shadow:var(--sh-sm);border-left:4px solid var(--amber)}
+  .alert.hi{border-left-color:var(--red)} .alert.lo{border-left-color:var(--green)}
+  .alert .ah{display:flex;justify-content:space-between;align-items:center}
+  .alert .an{font-weight:600;font-size:13px} .alert .at{font-size:10px;color:var(--faint)}
+  .alert .am{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .lvl{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .appnote{font-size:11px;color:var(--faint);text-align:center;padding:8px}
+  .applist{font-size:13.5px;color:var(--muted);line-height:1.7}
+  .applist li{margin-bottom:6px}
+  .foot{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 44px;color:var(--faint);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .tip{position:fixed;pointer-events:none;background:#0E1726;color:#fff;padding:9px 12px;border-radius:10px;font-size:12.5px;opacity:0;transition:opacity .12s;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);z-index:60}
+  .tip b{font-weight:600}.tip .tp{display:block;font-size:11px;color:#9FB4AD;margin-top:2px}
+  @media(max-width:920px){.hero,.mgrid,.edu-grid,.rep,.appsec,.rank{grid-template-columns:1fr}
+    nav{display:none}h1{font-size:31px}}
+
+  /* ===== VIGIA / sistema visual ===== */
+  html{scroll-padding-top:92px}
+  body{font-family:'Manrope','Segoe UI',sans-serif;background:var(--canvas);color:var(--ink);padding-left:236px}
+  h1,h2,h3,.brand{font-family:'Manrope','Segoe UI',sans-serif}
+  button,select,.ptop .pt,.repmock .rt{font-family:'Manrope','Segoe UI',sans-serif}
+  .sidebar{position:fixed;z-index:80;inset:0 auto 0 0;width:236px;background:var(--nav);color:#fff;display:flex;flex-direction:column;padding:26px 18px 20px;border-right:1px solid rgba(255,255,255,.07)}
+  .side-brand{display:flex;align-items:center;gap:12px;padding:0 8px 28px}
+  .brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#DDF4EA;color:var(--nav);flex:none}
+  .brand-mark img{width:27px;height:27px}.side-brand strong{display:block;font-size:18px;line-height:1;letter-spacing:-.5px}
+  .side-brand small{display:block;color:#93B2AA;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+  .nav-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6F938A;padding:0 12px 9px}
+  .sidebar nav{display:flex;flex-direction:column;gap:4px;margin:0}
+  .sidebar nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#B8CEC8;font-size:13px;font-weight:600;transition:.18s}
+  .sidebar nav a:hover{background:rgba(255,255,255,.06);color:#fff}.sidebar nav a.on{background:#DDF4EA;color:#123B33;box-shadow:none}
+  .nav-dot{width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%;opacity:.8}
+  .sidebar nav a.on .nav-dot{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 4px rgba(22,135,108,.13)}
+  .side-note{margin-top:auto;border-top:1px solid rgba(255,255,255,.09);padding:17px 10px 0;color:#8EACA4;font-size:10.5px;line-height:1.55}
+  .side-note b{display:block;color:#D5E5E1;font-size:11px;margin-bottom:4px}
+  header.topbar{position:sticky;top:0;z-index:50;height:72px;background:rgba(242,245,243,.88);border-bottom:1px solid rgba(199,213,207,.85);backdrop-filter:blur(16px)}
+  .topbar-inner{height:100%;display:flex;align-items:center;padding:0 34px;gap:16px;max-width:1600px;margin:auto}
+  .crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink);font-size:13px}
+  .top-status{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:11.5px;color:var(--muted)}
+  .top-status .dot{background:var(--teal);box-shadow:0 0 0 3px rgba(22,135,108,.13)}
+  .week-pill{font:600 11px 'Manrope',sans-serif;color:var(--teal-d);background:var(--teal-soft);padding:8px 11px;border-radius:9px}
+  .live-pill{display:inline-flex;align-items:center;gap:7px;font:600 11px 'Manrope',sans-serif;color:#6B7688;background:#F2F3F5;border:1px solid #E6E9EE;padding:7px 11px;border-radius:9px;transition:.25s}
+  .live-pill.on{color:#0F5A4A;background:#E4F5EE;border-color:#BFE3D4}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#B6BCC4;flex:none}
+  .live-pill.on .live-dot{background:#1C9A6E;box-shadow:0 0 0 0 rgba(28,154,110,.6);animation:live-pulse 1.6s ease-out infinite}
+  @keyframes live-pulse{0%{box-shadow:0 0 0 0 rgba(28,154,110,.55)}70%{box-shadow:0 0 0 8px rgba(28,154,110,0)}100%{box-shadow:0 0 0 0 rgba(28,154,110,0)}}
+  .workspace{max-width:1540px;margin:0 auto;padding:0 34px}section{scroll-margin-top:88px}
+  .hero{grid-template-columns:minmax(320px,.78fr) minmax(520px,1.22fr);gap:18px;padding:28px 0 2px;align-items:stretch}
+  .hero>div:first-child{background:var(--nav);color:#fff;border-radius:18px;padding:27px;position:relative;overflow:hidden;min-height:442px;display:flex;flex-direction:column}
+  .hero>div:first-child:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(174,232,216,.12);border-radius:50%;right:-105px;top:-100px;box-shadow:0 0 0 34px rgba(174,232,216,.035),0 0 0 68px rgba(174,232,216,.025)}
+  .eyebrow{width:max-content;background:rgba(221,244,234,.11);color:#BDE7DB;border:1px solid rgba(221,244,234,.13);padding:7px 11px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:37px;line-height:1.08;letter-spacing:-1.2px;margin:20px 0 12px;max-width:10ch}.lead{font-size:13px;line-height:1.65;color:#A9C1BB;max-width:36em;margin-bottom:20px}
+  .seg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);width:max-content;padding:3px}.seg button{color:#9FBBB4;font-size:11.5px;padding:8px 12px}.seg button.on{background:#DDF4EA;color:#0B5B4A;box-shadow:none}
+  .stats{margin-top:auto;gap:8px;position:relative;z-index:1}.stat{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.09);border-radius:11px;padding:13px}
+  .stat .k,.stat .s{color:#8FADA6}.stat .v{color:#fff;font:600 23px 'Manrope',sans-serif}.stat .v.tl{color:#7ED5BC}
+  .card{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}.hero>.card{min-height:442px}
+  .ch{padding:18px 20px 0}.ch h3{font-size:14px;letter-spacing:-.2px}.ch span{font-size:10.5px}#map{height:378px}.maplg{border-top:1px solid #EDF1EF;padding:12px 20px 14px}
+  .sec-h{align-items:end;margin:34px 0 13px}.sec-h .t{font-size:10px;letter-spacing:.12em;color:var(--teal);font-weight:800}.sec-h h2{font-size:22px;letter-spacing:-.65px;margin-top:5px}.sec-h p{font-size:12px;line-height:1.55;max-width:52ch}
+  .rank{grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 22px;gap:13px 32px}.row{grid-template-columns:20px 1fr 50px}.row .n{font:500 10px 'Manrope',sans-serif}.row .nm{font-size:12px}.pct{font:600 11.5px 'Manrope',sans-serif}.track{height:5px;background:#EDF2F0}
+  .selbar{padding:16px 20px 0}.selbar span{font-size:11px!important}select{font:600 12px 'Manrope';border-color:var(--line);padding:8px 34px 8px 11px}#chart{height:300px}
+  .banner{font-size:12px;border-radius:12px}.bi{font-size:0}.bi:after{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+  .mgrid{grid-template-columns:280px 1fr;gap:28px}.met{background:#F4F7F5}.met .v{font:600 21px 'Manrope',sans-serif}.gv,.cmpc .au{font-family:'Manrope',sans-serif}.ir{font-size:11.5px}.cmpc{border-color:var(--line);background:#FBFCFB}
+  .signal-mark{width:11px;height:11px;border:2px solid var(--teal);border-radius:50%;box-shadow:0 0 0 4px var(--teal-soft);margin-right:3px}
+  .edu-grid{gap:16px}.dhead .ic{background:#E9F3EF!important;color:var(--teal-d);font-size:0}.dhead .ic:after{content:"";width:16px;height:16px;border:2px solid currentColor;border-radius:50%;box-shadow:7px -5px 0 -5px currentColor}.dhead h3{font-size:16px}.dhead .sub,.acc .body{font-size:12px}.acc button{font-size:12.5px}
+  .rep{grid-template-columns:1fr 1.2fr}.btn{font-size:12.5px;box-shadow:none}.btn .bi2{font-size:0}.btn .bi2:after{content:"↓";font:600 17px 'Manrope'}.repmock{box-shadow:none}.repmock .rbars span{background:var(--teal)}
+  .appsec{grid-template-columns:250px 1fr;gap:50px}.phone{width:240px;height:480px;border-radius:30px;background:var(--nav);padding:9px;box-shadow:0 30px 60px -35px rgba(11,41,37,.55)}.screen{border-radius:23px}.notch{width:95px;height:20px;background:var(--nav)}.ptop{background:var(--nav);padding:31px 15px 14px}.ptop .pt:before{content:"Vigía · ";color:#A8DCCC}.pbody{padding:10px}.alert{padding:10px}.alert .an{font-size:11.5px}.alert .am{font-size:10.5px}
+  .foot{margin-top:48px;padding:20px 0 34px;font-size:10.5px}.tip{background:var(--nav);border-radius:8px;font-size:11.5px;box-shadow:0 12px 28px -10px rgba(0,0,0,.38)}
+  @media(max-width:1100px){body{padding-left:80px}.sidebar{width:80px;padding:22px 12px}.side-brand{padding:0 7px 24px}.side-brand>span:last-child,.nav-label,.sidebar nav a span:last-child,.side-note{display:none}.sidebar nav a{justify-content:center;padding:14px}.brand-mark{width:42px}.hero{grid-template-columns:1fr}.hero>div:first-child{min-height:370px}.stats{margin-top:22px}}
+  @media(max-width:720px){body{padding-left:0;padding-bottom:68px}.sidebar{inset:auto 0 0 0;width:auto;height:64px;padding:8px 12px;display:block;border:0}.side-brand,.nav-label,.side-note{display:none}.sidebar nav{display:flex;flex-direction:row;justify-content:space-around}.sidebar nav a{padding:9px 11px}.sidebar nav a span:last-child{display:none}.topbar-inner,.workspace{padding-left:18px;padding-right:18px}.topbar .crumb{display:none}.hero>div:first-child{padding:22px;min-height:410px}.hero{grid-template-columns:minmax(0,1fr)}h1{font-size:32px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.rank,.mgrid,.edu-grid,.rep,.appsec{grid-template-columns:1fr}.sec-h{align-items:flex-start;flex-direction:column}.appsec{gap:24px}.top-status{display:none}}
+
+  /* ===== VIGIA SYSTEM / interfaz operativa — paleta unica ===== */
+  :root{
+    --canvas:#F4F6F8;--card:#FFFFFF;--ink:#172033;--muted:#667085;--faint:#98A2B3;
+    --line:#E4E7EC;--teal:#3157C8;--teal-d:#2647A5;--teal-soft:#EEF2FF;
+    --nav:#182131;--nav-2:#222D40;
+    /* semaforo de riesgo, unificado en todo el tablero */
+    --green:#1C9A6E;--amber:#E0922E;--red:#D64550;--rose:#D64550;
+    --sh-sm:none;--sh:none;--r:10px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body,button,select{font-family:'Manrope','Segoe UI',sans-serif}
+  body{background:var(--canvas);color:var(--ink);padding-left:224px}
+  h1,h2,h3,.brand,.stat .v,.pct,.met .v,.gv,.cmpc .au,.row .n,.week-pill{font-family:'Manrope','Segoe UI',sans-serif}
+  .sidebar{width:224px;background:var(--nav);padding:22px 14px 18px;border-right:0}
+  .side-brand{padding:0 8px 25px;gap:11px}.brand-mark{width:38px;height:38px;border-radius:9px;background:#F7F9FC}.brand-mark img{width:25px;height:25px}
+  .side-brand strong{font-size:17px;letter-spacing:-.35px}.side-brand small{color:#98A6BB;font-size:9px;letter-spacing:.04em;text-transform:none;margin-top:5px}
+  .nav-label{color:#78879E;font-size:9px;letter-spacing:.06em;text-transform:none;padding:0 11px 8px}
+  .sidebar nav{gap:3px}.sidebar nav a{border-radius:7px;color:#B7C0CF;font-size:12px;font-weight:600;padding:9px 11px}
+  .sidebar nav a:hover{background:rgba(255,255,255,.055);color:#fff}.sidebar nav a.on{background:#2C3A52;color:#fff}
+  .nav-dot{width:6px;height:6px;border-width:1px}.sidebar nav a.on .nav-dot{background:#7796FF;border-color:#7796FF;box-shadow:none}
+  .side-note{color:#8391A6;font-size:9.5px;padding:15px 9px 0;line-height:1.6}.side-note b{color:#C7CFDA;font-size:10px}
+  header.topbar{height:62px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+  .topbar-inner{padding:0 24px;max-width:none}.crumb{font-size:10.5px}.crumb b{font-size:12px}.top-status{border-radius:7px;padding:7px 10px;font-size:10.5px;background:#fff}
+  .top-status .dot{background:#3157C8;box-shadow:0 0 0 3px #E7ECFF}.week-pill{font-size:10.5px;color:#344054;background:#F2F4F7;border:1px solid var(--line);padding:7px 10px;border-radius:7px;font-weight:600}
+  .workspace{max-width:1680px;padding:0 24px}.card{border:1px solid var(--line);border-radius:10px;box-shadow:none;background:#fff}
+  #panorama{padding:26px 0 6px}.dashboard-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+  .dashboard-head h1{font-size:24px;line-height:1.2;letter-spacing:-.65px;margin:0 0 5px;max-width:none}.dashboard-head p{font-size:11.5px;color:var(--muted);margin:0;max-width:70ch}
+  .dashboard-head .seg{flex:none;background:#EAECF0;border:0;border-radius:8px;padding:3px}.dashboard-head .seg button{font-family:'Manrope','Segoe UI',sans-serif;font-size:11px;color:#667085;padding:7px 11px;border-radius:6px}.dashboard-head .seg button.on{background:#fff;color:#2647A5;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .overview-grid{display:grid;grid-template-columns:280px minmax(420px,1fr) 310px;gap:16px;align-items:stretch}
+  .alert-summary{padding:18px;display:flex;flex-direction:column;min-width:0}.eyebrow{background:#EEF2FF;color:#2647A5;border:0;border-radius:5px;padding:5px 7px;font-size:9.5px;letter-spacing:0;text-transform:none;font-weight:700}
+  .alert-summary h2{font-size:22px;line-height:1.15;letter-spacing:-.55px;margin:16px 0 9px}.alert-summary .lead{font-size:11.5px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+  .stats{display:grid;grid-template-columns:1fr;gap:0;margin-top:auto;border-top:1px solid var(--line)}
+  .stat{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0;box-shadow:none}
+  .stat:last-child{border-bottom:0}.stat .k{font-size:10px;color:var(--muted);font-weight:600}.stat .v,.stat .v.tl{font-size:20px;line-height:1;color:var(--ink);font-weight:700;letter-spacing:-.4px;margin:0;grid-column:2;grid-row:1/3}.stat .s{font-size:9px;color:var(--faint);margin-top:3px}
+  .map-panel{display:flex;flex-direction:column;min-width:0}.ch{padding:14px 16px 0}.ch h3{font-size:12.5px}.ch span{font-size:9.5px}#map{height:390px}
+  .map-note{font-size:10.5px;color:var(--muted);padding:2px 16px 0;line-height:1.5}
+  .maplg{margin-top:auto;border-top:1px solid var(--line);padding:11px 16px 13px;font-size:11px;color:var(--ink);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .maplg .k{display:flex;align-items:center;gap:7px;font-weight:600}
+  .maplg .k i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(23,32,51,.08)}
+  .maplg .k em{font-style:normal;font-weight:500;color:var(--muted);margin-left:2px}
+  .rank-panel{display:flex;flex-direction:column;min-width:0}.panel-head{padding:14px 16px 12px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:12.5px;letter-spacing:-.15px;margin:0 0 4px}.panel-head p{font-size:9.5px;color:var(--muted);line-height:1.4;margin:0}
+  .rank-panel .rank{display:grid;grid-template-columns:1fr;padding:10px 16px 12px;gap:0}.rank-panel .row{grid-template-columns:18px 1fr 42px;gap:8px;padding:7px 0;border-bottom:1px solid #F0F2F5}.rank-panel .row:last-child{border-bottom:0}
+  .row .n{font-size:9px}.row .nm{font-size:10.5px;font-weight:600}.track{height:3px;margin-top:4px;border-radius:2px;background:#EEF0F3}.fill{border-radius:2px;animation:none}.pct{font-size:10px;font-weight:700}
+  .sec-h{margin:48px 0 18px;align-items:end}.sec-h .t{display:none}.sec-h h2{font-size:20px;margin:0;letter-spacing:-.45px}.sec-h p{font-size:11px;line-height:1.55;margin:5px 0 0}
+  .selbar{padding:13px 16px 0}.selbar span{font-size:10px!important}select{font-size:11px;border-radius:7px;padding:7px 28px 7px 9px}#chart{height:280px}.clg{font-size:9.5px;padding:0 18px 14px}
+  .banner{font-size:10.5px;border-radius:8px;padding:11px 14px;margin-bottom:12px}.banner.ok{background:#EEF2FF;border-color:#D8E0FF;color:#2647A5}.banner.ok .bi{background:#DDE4FF}.banner.warn{background:#FFF7E8;border-color:#F3D9A7;color:#8A5517}
+  .mgrid{grid-template-columns:250px 1fr;gap:24px}.met{background:#F8F9FB;border-radius:7px;padding:11px}.met .k{font-size:9.5px}.met .v{font-size:18px}.gv{font-size:27px}.gl{font-size:10px}.ir{font-size:10.5px}.ir .b{height:6px}.ir .bf{background:#3157C8;animation:none}
+  .cmp{gap:12px}.cmpc{border-radius:9px;background:#fff}.cmpc .au{font-size:28px}.tag{border-radius:5px}.tag.g{background:#EEF2FF;color:#2647A5}.tag.r{background:#FFF1F0;color:#A83D3A}.signal-mark{border-color:#3157C8;box-shadow:0 0 0 3px #EEF2FF}
+  .edu-grid{gap:12px}.dhead{padding:16px 18px 5px}.dhead .ic{background:#F2F4F7!important;color:#667085;border-radius:8px}.dhead h3{font-size:14px}.dhead .sub,.acc .body{font-size:10.5px}.acc{margin:0 18px}.acc button{font-family:'Manrope','Segoe UI',sans-serif;font-size:11px;padding:12px 0}
+  .rep{gap:18px}.btn{font-family:'Manrope','Segoe UI',sans-serif;font-size:11px;border-radius:8px;padding:12px 14px}.btn:hover{border-color:#9EB0EA;box-shadow:none;transform:none}.btn .bi2{background:#EEF2FF;color:#3157C8;border-radius:7px}.repmock{border-radius:9px;background:#FAFBFC}.repmock .rbars span{background:#5D78D4}
+  .phone{background:#222B3B}.ptop{background:#222B3B}.ptop .pt:before{color:#AFC0FF}.alert.lo{border-left-color:#2D8A62}.alert{border-radius:8px}.foot{font-size:9.5px}
+  :focus-visible{outline:2px solid rgba(49,87,200,.35);outline-offset:2px;border-radius:6px}
+  .sidebar :focus,.sidebar :focus-visible,.nav-dot:focus,.nav-dot:focus-visible,.sidebar a:focus,.sidebar a:focus-visible{outline:none!important;box-shadow:none!important}
+  .sidebar nav a:focus-visible{background:rgba(255,255,255,.08);color:#fff}
+  /* elementos SVG no deben mostrar el focus-ring cuadrado del navegador */
+  svg circle,svg path,svg rect,svg line,svg g{outline:none!important}
+  svg circle:focus,svg path:focus,svg rect:focus,svg line:focus,svg g:focus,
+  svg circle:focus-visible,svg path:focus-visible,svg rect:focus-visible,svg line:focus-visible,svg g:focus-visible{outline:none!important}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  @media(max-width:1350px){.overview-grid{grid-template-columns:280px minmax(440px,1fr)}.rank-panel{grid-column:1/-1}.rank-panel .rank{grid-template-columns:1fr 1fr;column-gap:28px}}
+  @media(max-width:980px){body{padding-left:76px}.sidebar{width:76px}.overview-grid{grid-template-columns:1fr}.rank-panel{grid-column:auto}.rank-panel .rank{grid-template-columns:1fr 1fr}.dashboard-head{align-items:flex-start}}
+  @media(max-width:720px){body{padding-left:0}.dashboard-head{align-items:flex-start;flex-direction:column}.overview-grid{grid-template-columns:minmax(0,1fr)}.rank-panel .rank{grid-template-columns:1fr}.workspace{padding-left:14px;padding-right:14px}#map{height:330px}.mgrid,.cmp,.edu-grid,.rep,.appsec{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stat:last-child{grid-column:auto}.topbar-inner{padding-left:14px;padding-right:14px}}
+
+  /* ===== Panorama rediseñado ===== */
+  .hero-band{padding:22px 24px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(120deg,#FFFFFF 0%,#F5F8FE 100%);border:1px solid var(--line)}
+  .hero-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .hero-band .eyebrow{margin:0}
+  .hero-actions{display:flex;gap:8px}
+  .cmp-btn{font:600 11.5px 'Manrope',sans-serif;background:#2647A5;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;transition:.18s;box-shadow:0 2px 6px rgba(38,71,165,.25)}
+  .cmp-btn:hover{background:#1E3A8A;transform:translateY(-1px);box-shadow:0 4px 10px rgba(38,71,165,.35)}
+  .cmp-btn.on{background:#D64550;box-shadow:0 2px 6px rgba(214,69,80,.3)}
+  .hero-title{font-size:26px;letter-spacing:-.6px;margin:10px 0 6px;line-height:1.15}
+  .hero-band .lead{font-size:13px;line-height:1.55;color:var(--muted);max-width:68ch;margin:0 0 16px}
+  .hero-band .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:0;border-top:1px solid var(--line);padding-top:14px}
+  .hero-band .stat{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;border-bottom:0;padding:0;background:transparent}
+  .hero-band .stat .k{font-size:10.5px;color:var(--muted);font-weight:600}
+  .hero-band .stat .v,.hero-band .stat .v.tl{font-size:24px;line-height:1;color:var(--ink);font-weight:700;letter-spacing:-.4px;grid-column:2;grid-row:1/3}
+  .hero-band .stat .s{font-size:10.5px;color:var(--faint);margin-top:4px}
+  .hero-band .stat .v.tl{color:#2647A5}
+
+  .mapgrid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(300px,.98fr);gap:16px;align-items:stretch}
+  .mapgrid .map-panel #map{height:640px;transition:height .3s}
+  .mapgrid .map-panel .map-wrap{position:relative}
+
+  /* ===== Modal comparación ===== */
+  .cmp-modal{position:fixed;inset:0;background:rgba(10,15,25,.42);opacity:0;visibility:hidden;transition:opacity .25s;z-index:130;display:grid;place-items:center;backdrop-filter:blur(3px);padding:24px}
+  .cmp-modal.on{opacity:1;visibility:visible}
+  .cmp-dialog{background:#fff;border-radius:14px;max-width:1040px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(23,32,51,.4);transform:scale(.96);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .cmp-modal.on .cmp-dialog{transform:scale(1)}
+  .cmp-head{padding:22px 26px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line)}
+  .cmp-head h3{margin:8px 0 0;font-size:19px;letter-spacing:-.4px}
+  .cmp-sub{font-size:12px;color:var(--muted);line-height:1.55;margin:6px 0 0;max-width:72ch}
+  .cmp-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:22px;padding:18px 26px 26px}
+  #cmp-chart{width:100%;height:auto;background:#FAFBFC;border-radius:10px;border:1px solid var(--line)}
+  .cmp-side{display:flex;flex-direction:column;gap:14px}
+  .cmp-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmp-kpi .k{background:#F7F9FB;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .cmp-kpi .k b{display:block;font:700 22px 'Manrope',sans-serif;color:var(--ink);letter-spacing:-.4px}
+  .cmp-kpi .k span{font-size:10.5px;color:var(--muted);font-weight:600}
+  .cmp-legend{display:grid;gap:10px;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .cmp-legend>div{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:flex-start}
+  .cmp-legend i{width:11px;height:11px;border-radius:50%;margin-top:3px;display:inline-block}
+  .cmp-legend b{color:var(--ink);font-size:12.5px}
+  @media(max-width:900px){.cmp-body{grid-template-columns:1fr}}
+
+  /* Mapa: provincia resaltada al hover + click */
+  .prov{cursor:pointer;transition:opacity .15s, filter .15s, stroke-width .15s}
+  .prov:hover{filter:brightness(1.1);stroke-width:1.6}
+  .prov.sel{stroke:#2647A5;stroke-width:2.6}
+
+  /* ===== Panel lateral (drawer) ===== */
+  .prov-drawer{position:fixed;top:0;right:0;width:420px;max-width:92vw;height:100vh;background:#fff;box-shadow:-30px 0 60px -20px rgba(23,32,51,.25);
+    transform:translateX(110%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:120;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+  .prov-drawer.open{transform:translateX(0)}
+  .drawer-scrim{position:fixed;inset:0;background:rgba(10,15,25,.28);opacity:0;visibility:hidden;transition:opacity .25s;z-index:110;backdrop-filter:blur(2px)}
+  .drawer-scrim.on{opacity:1;visibility:visible}
+  .drawer-head{padding:22px 24px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .drawer-lv{font:700 11px 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:inline-block;padding:4px 10px;border-radius:5px;color:#fff;margin-bottom:6px}
+  .drawer-lv.alto{background:#D64550}.drawer-lv.medio{background:#E0922E}.drawer-lv.bajo{background:#1C9A6E}.drawer-lv.sd{background:#98A2B3}
+  .drawer-head h3{font-size:22px;margin:0;letter-spacing:-.5px}
+  .drawer-sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .drawer-close{background:transparent;border:0;font-size:28px;color:var(--muted);cursor:pointer;line-height:1;padding:0 4px;border-radius:6px;transition:.15s}
+  .drawer-close:hover{background:#F2F4F7;color:var(--ink)}
+  .drawer-body{padding:18px 24px 30px;overflow-y:auto;flex:1}
+  .dw-reason{background:#F5F8FE;border:1px solid #DDE4FF;border-left:3px solid #2647A5;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:#1C2A4E;margin-bottom:18px}
+  .dw-reason b{color:#2647A5}
+  .dw-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .dw-m{background:#F7F9FB;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .dw-m .k{font-size:10px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+  .dw-m .v{font:700 17px 'Manrope',sans-serif;color:var(--ink);margin-top:4px;letter-spacing:-.3px}
+  .dw-m .u{font-size:10.5px;color:var(--muted);font-weight:500}
+  .dw-m .s{font-size:9.5px;color:var(--faint);margin-top:2px}
+  .dw-m .ic{width:14px;height:14px;display:inline-block}
+  .dw-chart-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+  .dw-chart-head b{font-size:12.5px;color:var(--ink)}
+  .dw-chart-sub{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .seg.sm{background:#EAECF0;border-radius:6px;padding:2px}
+  .seg.sm button{font:600 10.5px 'Manrope',sans-serif;color:#667085;padding:5px 9px;border-radius:5px;background:transparent;border:0;cursor:pointer}
+  .seg.sm button.on{background:#fff;color:#2647A5;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  #dw-chart{width:100%;height:200px;display:block;margin-bottom:16px}
+  .dw-reco{background:#FFF8F0;border:1px solid #FAD9B0;border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.5;color:#8A5517}
+  .dw-reco b{color:#6B3C10}
+
+  @media(max-width:1200px){.mapgrid{grid-template-columns:1fr}.mapgrid .map-panel #map{height:560px}.rank-panel .rank{grid-template-columns:1fr 1fr}}
+  @media(max-width:720px){.prov-drawer{width:100%}.hero-band .stats{grid-template-columns:1fr 1fr}.hero-band .stat:last-child{grid-column:1/-1}}
+
+  /* ===== Canal endémico rediseñado ===== */
+  .canal-card{padding-bottom:4px}
+  .canal-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 20px 10px}
+  .canal-sel{display:flex;align-items:center;gap:8px}
+  .canal-sel>span{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .canal-badge{margin-left:auto;font-size:12px;color:var(--muted);background:#F2F4F7;padding:5px 10px;border-radius:6px}
+  .canal-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:16px;padding:6px 20px 10px}
+  .canal-chart-wrap{position:relative}
+  #chart{width:100%;height:320px}
+  .chart-tip{position:absolute;pointer-events:none;background:#172033;color:#fff;padding:9px 11px;border-radius:8px;font-size:11.5px;line-height:1.5;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);opacity:0;transition:opacity .12s;z-index:4;transform:translate(10px,-50%);white-space:nowrap}
+  .chart-tip b{font-weight:600;color:#fff;display:block;font-size:12px;margin-bottom:3px;white-space:nowrap}
+  .chart-tip em{font-style:normal;color:#9FB4AD;font-size:10.5px}
+  .chart-tip .vb{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .chart-tip div{white-space:nowrap}
+  .chart-tip .vb i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .canal-side{display:flex;flex-direction:column;gap:12px}
+  .canal-sum{background:#F7F9FB;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .canal-sum .k{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .canal-sum .v{font:700 20px 'Manrope',sans-serif;color:var(--ink);margin-top:4px;letter-spacing:-.4px}
+  .canal-sum .s{font-size:10.5px;color:var(--faint);margin-top:2px;line-height:1.4}
+  .canal-explain{background:#F5F8FE;border:1px solid #DDE4FF;border-left:3px solid #2647A5;border-radius:8px;padding:12px 14px;font-size:11.5px;line-height:1.55;color:#1C2A4E}
+  .canal-explain b{color:#2647A5}
+  .canal-explain ul{margin:8px 0 0;padding-left:18px}
+  .canal-explain li{margin-bottom:4px}
+  @media(max-width:1000px){.canal-grid{grid-template-columns:1fr}}
+
+  /* ===== animaciones y microinteracciones ===== */
+  .card{transition:box-shadow .25s ease, transform .25s ease}
+  .rank-panel .row{border-radius:8px;margin-left:-6px;padding-left:6px!important;transition:background .18s ease, transform .18s ease}
+  .rank-panel .row:hover{background:#F5F8FC;transform:translateX(2px)}
+  .cmpc{transition:box-shadow .25s ease, transform .25s ease}
+  .cmpc:hover{transform:translateY(-3px);box-shadow:0 16px 32px -20px rgba(23,32,51,.30)}
+  .disease:hover{box-shadow:0 16px 36px -24px rgba(23,32,51,.28)}
+  .prov{transition:opacity .15s, filter .15s}
+  /* aparicion suave al entrar en pantalla (solo si hay JS, si no todo visible) */
+  html.js .reveal{opacity:0;transform:translateY(16px)}
+  html.js .reveal.in{opacity:1;transform:none;transition:opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1)}
+  /* refresco suave al cambiar de enfermedad */
+  @keyframes popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .anim{animation:popIn .42s ease both}
+  @media(prefers-reduced-motion:reduce){html.js .reveal{opacity:1!important;transform:none!important}.anim{animation:none!important}}
+
+  /* ===== Sala de situacion / rediseño operativo ===== */
+  :root{
+    --canvas:#F5F7FA;--card:#FFFFFF;--ink:#152238;--muted:#64748B;--faint:#94A3B8;
+    --line:#E2E8F0;--blue:#3157C8;--blue-soft:#EEF2FF;--nav:#172033;
+    --green:#188569;--amber:#D98B2B;--red:#D64550;
+  }
+  body{padding-left:208px;background:var(--canvas)}
+  .sidebar{width:208px;padding:20px 12px 16px;background:var(--nav)}
+  .side-brand{padding:0 9px 22px}.brand-mark{width:34px;height:34px;border-radius:8px}.brand-mark img{width:22px;height:22px}
+  .side-brand strong{font-size:16px}.side-brand small{font-size:8.5px;color:#94A3B8}
+  .nav-label{padding-left:10px;color:#718096}.sidebar nav a{padding:9px 10px;font-size:11.5px;border-radius:7px}
+  .sidebar nav a.on{background:#2A3548}.side-note{font-size:9px}
+  header.topbar{height:58px}.topbar-inner{padding:0 22px}.workspace{padding:0 22px;max-width:1660px}
+  #panorama{padding-top:22px}.dashboard-head{margin-bottom:14px;align-items:center}
+  .dashboard-head h1{font-size:22px}.dashboard-head p{font-size:11px}
+  .hero-band{padding:16px 18px;margin-bottom:12px;background:#fff;border-radius:9px;gap:0}
+  .hero-head{align-items:center}.hero-title{font-size:18px;margin:11px 0 4px}.hero-band .lead{font-size:11px;max-width:86ch;margin-bottom:12px}
+  .hero-band .stats{padding-top:12px;gap:0}.hero-band .stat{padding:0 18px;border-left:1px solid var(--line)}
+  .hero-band .stat:first-child{padding-left:0;border-left:0}.hero-band .stat .v,.hero-band .stat .v.tl{font-size:22px}
+  .cmp-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--blue);border:1px solid #CAD5F6;box-shadow:none;border-radius:7px;padding:7px 10px;font-size:10.5px}
+  .cmp-btn:hover{background:var(--blue-soft);color:#2647A5;transform:none;box-shadow:none}
+  .cmp-btn svg,.bi2 svg,.bi svg,.dhead .ic svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mapgrid{grid-template-columns:minmax(0,1.55fr) minmax(285px,.72fr);gap:12px}.mapgrid .map-panel #map{height:580px}
+  .map-panel,.rank-panel{border-radius:9px}.ch{padding:13px 15px 0}.ch h3,.panel-head h2{font-size:12px}.map-note{padding-left:15px}
+  .rank-panel .rank{padding:7px 14px 10px}.rank-panel .row{padding:6px 0}.rank-panel .row:hover{transform:none}
+  .rank-panel .row{cursor:pointer}.rank-panel .row:focus-within{background:#F3F6FC}
+  .track{height:4px}.rank-panel .fill{transform:scaleX(0);transform-origin:left}
+  .motion-ready .rank-panel .fill{animation:barGrow .8s cubic-bezier(.2,.75,.2,1) forwards}
+  @keyframes barGrow{to{transform:scaleX(1)}}
+  .maplg .k i{border-radius:3px;box-shadow:none}.prov{transition:fill .25s ease,opacity .18s ease,transform .18s ease;transform-box:fill-box;transform-origin:center}
+  .prov:hover{opacity:1;filter:none;transform:scale(1.015)}.prov.sel{stroke:#172033;stroke-width:2}
+
+  /* El detalle provincial es una mesa de trabajo central, no un cajon lateral. */
+  .prov-drawer{inset:50% auto auto 50%;right:auto;width:min(900px,calc(100vw - 48px));height:auto;max-height:88vh;border-radius:12px;
+    opacity:0;visibility:hidden;transform:translate(-50%,-47%) scale(.985);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),visibility .2s;
+    box-shadow:0 28px 80px -24px rgba(23,32,51,.38);border:1px solid var(--line);overflow:hidden}
+  .prov-drawer.open{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+  .drawer-head{padding:18px 22px 13px}.drawer-head h3{font-size:20px}.drawer-body{padding:16px 22px 20px;display:grid;grid-template-columns:1fr 1.35fr;gap:14px 20px}
+  .dw-reason,.dw-metrics,.dw-reco{grid-column:1}.dw-chart-head,#dw-chart{grid-column:2}.dw-chart-head{grid-row:1}.dw-reason{grid-row:1}.dw-metrics{grid-row:2 / span 2;margin:0;align-content:start}.dw-chart-head{align-self:end}#dw-chart{grid-row:2 / span 2;width:100%;height:260px}
+  .dw-reco{grid-row:4}.drawer-scrim{background:rgba(21,34,56,.32);backdrop-filter:blur(3px)}
+  .drawer-lv{border-radius:4px;letter-spacing:0;text-transform:none}.drawer-close{font-size:22px}
+  .dw-m .k{display:flex;align-items:center;gap:7px}.dw-m .k:before{content:"";width:7px;height:7px;border-radius:2px;background:#AAB7CC;flex:none}
+  .dw-m:nth-child(1) .k:before{background:#4E80D6}.dw-m:nth-child(2) .k:before{background:#2F9D86}.dw-m:nth-child(3) .k:before{background:#E49A3B}.dw-m:nth-child(4) .k:before{background:#7A68C7}.dw-m:nth-child(5) .k:before{background:#D64550}.dw-m:nth-child(6) .k:before{background:#3157C8}
+
+  .sec-h{margin:34px 0 12px}.sec-h h2{font-size:17px}.sec-h p{font-size:10.5px}.canal-card{border-radius:9px}
+  .banner .bi{font-size:0}.banner .bi svg{width:17px;height:17px}.dhead .ic{font-size:0}.dhead .ic svg{width:21px;height:21px}
+  .bi2{font-size:0}.btn{min-height:58px}.foot{margin-top:34px}
+  svg path.chart-stroke{stroke-dasharray:var(--path-length);stroke-dashoffset:var(--path-length)}
+  .motion-ready svg path.chart-stroke{animation:lineDraw 1.15s cubic-bezier(.3,.7,.2,1) forwards}
+  svg rect.chart-bar{transform:scaleY(0);transform-origin:center bottom;transform-box:fill-box}
+  .motion-ready svg rect.chart-bar{animation:columnGrow .72s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes lineDraw{to{stroke-dashoffset:0}}@keyframes columnGrow{to{transform:scaleY(1)}}
+  .counting{font-variant-numeric:tabular-nums}
+  @media(max-width:980px){body{padding-left:72px}.sidebar{width:72px}.drawer-body{grid-template-columns:1fr}.dw-reason,.dw-metrics,.dw-reco,.dw-chart-head,#dw-chart{grid-column:1;grid-row:auto}}
+  @media(max-width:720px){body{padding-left:0}.hero-band .stats{grid-template-columns:1fr}.hero-band .stat{border-left:0;border-top:1px solid var(--line);padding:10px 0}.hero-band .stat:first-child{border-top:0}.prov-drawer{width:calc(100vw - 20px);max-height:92vh}.drawer-head{padding:15px 16px}.drawer-body{padding:14px 16px}.mapgrid .map-panel #map{height:350px}}
+  @media(prefers-reduced-motion:reduce){.rank-panel .fill,svg path.chart-stroke,svg rect.chart-bar{animation:none!important;transform:none!important;stroke-dashoffset:0!important}}
+
+  /* ===== Arquitectura final: tablero epidemiologico ===== */
+  body{padding-left:196px;background:#F3F6FA}
+  .sidebar{width:196px;background:#172033;padding:18px 12px}.workspace{max-width:1500px;padding:0 20px}
+  .sidebar nav a{font-size:11px;padding:9px 10px}.side-note{line-height:1.5}
+  header.topbar{height:64px}.topbar-inner{max-width:1500px;margin:0 auto;padding:0 20px}
+  .topbar-tools{display:flex;align-items:center;gap:7px}.top-action{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:#344054;border-radius:7px;padding:7px 10px;font:600 10.5px Manrope;cursor:pointer}
+  .top-action:hover{border-color:#B8C5E8;background:#F8FAFF}.top-action svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #panorama{padding-top:18px}.dashboard-head{margin-bottom:12px}.dashboard-head h1{font-size:21px}.dashboard-head p{font-size:10.5px}
+  .dashboard-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dashboard-head .seg{order:2}
+  .hero-band{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(620px,2.2fr);grid-template-rows:auto auto 1fr;gap:3px 22px;padding:15px 17px}
+  .hero-band .hero-head{grid-column:1;grid-row:1}.hero-band .hero-title{grid-column:1;grid-row:2;margin:8px 0 2px;font-size:17px}.hero-band .lead{grid-column:1;grid-row:3;margin:0;font-size:10.5px;line-height:1.5}
+  .hero-band .stats{grid-column:2;grid-row:1 / span 3;display:grid;grid-template-columns:repeat(4,1fr);border:0;padding:0;align-self:stretch}
+  .hero-band .stat{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 18px;border-left:1px solid var(--line)}
+  .hero-band .stat:first-child{border-left:1px solid var(--line);padding-left:18px}.hero-band .stat .v,.hero-band .stat .v.tl{font-size:24px;order:-1;margin-bottom:7px}.hero-band .stat .k{font-size:9.5px}.hero-band .stat .s{font-size:9px}
+  .hero-actions{display:none}.mapgrid{grid-template-columns:minmax(0,1.65fr) minmax(270px,.6fr);gap:12px}.mapgrid .map-panel #map{height:520px}.rank-panel .rank{grid-template-columns:1fr;overflow:auto;max-height:540px}
+  .panel-head{padding:13px 14px 10px}.rank-panel .row{padding:6.5px 0}.maplg{padding-top:9px;padding-bottom:11px}
+
+  .analytics-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+  .analytics-grid>section{margin:0;min-width:0}.analytics-grid .sec-h{margin:0 0 18px;min-height:56px;align-items:flex-start;padding:4px 2px 0}.analytics-grid .sec-h h2{font-size:15px;line-height:1.25}.analytics-grid .sec-h p{font-size:10.5px;line-height:1.55;max-width:68ch;margin-top:6px}
+  #canal{grid-column:span 7}#climacasos{grid-column:span 5}#modelo{grid-column:1/-1;margin-top:4px}
+  #canal .canal-card,#climacasos>.card{min-height:392px;overflow:hidden}
+  .canal-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0;padding:0 12px}.canal-chart-wrap{min-width:0}
+  #chart{width:100%;height:auto;aspect-ratio:760/280;display:block}#chart2{width:100%;height:auto;aspect-ratio:720/260;display:block;margin-top:2px}
+  .canal-side{padding:8px 0 8px 10px;gap:8px}.canal-explain{display:none}.canal-sum{padding:10px;border-radius:7px}.canal-sum .v{font-size:18px}.canal-sum .s{font-size:8.5px}
+  .selbar{min-height:48px;padding:10px 14px 3px}.clg{padding:3px 14px 11px;font-size:8.5px;gap:10px}
+  #climacasos .selbar{padding-bottom:5px}#climacasos .clg{border-top:1px solid var(--line);padding-top:9px}
+  #modelo .sec-h{min-height:auto}#modelo .banner{margin-bottom:9px}#modelo>.card{padding:16px!important}
+  #modelo .mgrid{grid-template-columns:270px 1fr;gap:24px}#modelo #gauge{width:180px;height:110px}.gv{font-size:24px;margin-top:-25px}#modelo .metrics{grid-template-columns:1fr;gap:7px;margin-top:9px}#modelo .met{padding:9px}#modelo .ir{grid-template-columns:145px 1fr 34px}
+  #modelo>.sec-h[style],#modelo>.cmp{display:none}
+
+  /* Comparacion territorial: matriz, no dispersion con etiquetas superpuestas. */
+  .cmp-dialog{max-width:1080px;border-radius:11px}.cmp-head{padding:18px 22px 13px}.cmp-head h3{font-size:18px;margin-top:6px}.cmp-sub{font-size:10.5px;max-width:85ch}
+  .cmp-body{display:block;padding:14px 22px 20px}.cmp-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.cmp-kpi{display:contents}.cmp-kpi .k{padding:9px 11px;border-radius:7px}.cmp-kpi .k b{font-size:19px}.cmp-kpi .k span{font-size:9px}
+  .cmp-table-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden}.cmp-table-head,.cmp-row{display:grid;grid-template-columns:42px minmax(130px,1.1fr) minmax(170px,1.5fr) minmax(170px,1.5fr) minmax(130px,1fr);align-items:center;gap:14px;padding:9px 12px}
+  .cmp-table-head{background:#F7F9FC;color:#667085;font-size:9px;font-weight:700;border-bottom:1px solid var(--line)}#cmp-table{max-height:430px;overflow:auto}.cmp-row{font-size:10.5px;border-bottom:1px solid #EEF1F5}.cmp-row:last-child{border-bottom:0}.cmp-row:hover{background:#FAFBFD}.cmp-rank{color:#98A2B3}.cmp-prov{font-weight:700;color:var(--ink)}
+  .cmp-meter{display:grid;grid-template-columns:1fr 34px;align-items:center;gap:7px}.cmp-track{height:7px;background:#EEF1F5;border-radius:5px;overflow:hidden}.cmp-track i{height:100%;display:block;border-radius:5px;transform-origin:left;animation:barGrow .65s ease both}.cmp-meter b{font-size:9.5px;text-align:right}.cmp-status{font-size:9px;font-weight:700;padding:4px 7px;border-radius:5px;width:max-content}.cmp-status.both{background:#FDEBED;color:#B42332}.cmp-status.den{background:#FFF3DE;color:#985D13}.cmp-status.lep{background:#F0EAFF;color:#6842B6}.cmp-status.ok{background:#EAF7F1;color:#18735A}
+
+  @media(max-width:1180px){.hero-band{grid-template-columns:1fr}.hero-band .hero-head,.hero-band .hero-title,.hero-band .lead,.hero-band .stats{grid-column:1;grid-row:auto}.hero-band .stats{margin-top:10px}.hero-band .stat:first-child{border-left:0;padding-left:0}#canal,#climacasos{grid-column:1/-1}.canal-grid{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:760px){body{padding-left:0}.top-action span{display:none}.topbar-tools{gap:4px}.hero-band .stats{grid-template-columns:1fr 1fr}.hero-band .stat{padding:10px;border-top:1px solid var(--line)}.mapgrid{grid-template-columns:1fr}.canal-grid{grid-template-columns:1fr}.canal-side{display:grid;grid-template-columns:repeat(3,1fr);padding:0 12px 10px}.cmp-table-head,.cmp-row{grid-template-columns:28px minmax(110px,1fr) minmax(130px,1.3fr) minmax(130px,1.3fr);min-width:650px}.cmp-table-head>*:last-child,.cmp-row>*:last-child{display:none}.cmp-table-wrap{overflow:auto}}
+
+  /* Visualizaciones analiticas: cada grafico responde una pregunta distinta. */
+  .cmp-visual-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,.72fr);gap:14px;align-items:stretch}
+  .cmp-chart-shell{position:relative;border:1px solid var(--line);border-radius:9px;background:#FBFCFE;padding:7px;min-width:0}
+  #cmp-bubble{display:block;width:100%;height:auto;aspect-ratio:720/430}
+  .cmp-focus{border:1px solid var(--line);border-radius:9px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:12px}
+  .cmp-focus .focus-kicker{font:700 9px Manrope;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .cmp-focus h4{font:700 18px Manrope;margin:0;color:var(--ink)}
+  .cmp-focus .focus-state{width:max-content;padding:5px 8px;border-radius:5px;font:700 9.5px Manrope}
+  .focus-bars{display:grid;gap:10px}.focus-bar{display:grid;grid-template-columns:1fr auto;gap:5px;font:600 10px Manrope;color:var(--muted)}
+  .focus-bar b{color:var(--ink)}.focus-bar i{grid-column:1/-1;height:6px;border-radius:5px;background:#EDF1F6;overflow:hidden;display:block}
+  .focus-bar i:after{content:"";display:block;width:var(--value);height:100%;border-radius:inherit;background:var(--color);animation:focusGrow .55s ease both;transform-origin:left}
+  .cmp-focus p{font-size:10.5px;line-height:1.55;color:var(--muted);margin:0}.cmp-focus button{margin-top:auto;border:1px solid #CAD5F6;background:#F6F8FF;color:#2647A5;border-radius:7px;padding:8px 10px;font:700 10px Manrope;cursor:pointer}
+  .cmp-focus button:hover{background:#EEF2FF}.cmp-bubble{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:filter .15s}.cmp-bubble:hover,.cmp-bubble.is-active{filter:drop-shadow(0 4px 5px rgba(31,48,85,.2))}
+  .cmp-bubble.is-active{stroke:#172033!important;stroke-width:2.4!important}
+  .quadrant-label{font:700 9px Manrope;letter-spacing:.04em;text-transform:uppercase}
+
+  .data-bar{transform:scaleY(0);transform-box:fill-box;transform-origin:center bottom}
+  .data-line{stroke-dasharray:var(--data-length);stroke-dashoffset:var(--data-length)}
+  .data-area{opacity:0}.data-dot{transform:scale(0);transform-box:fill-box;transform-origin:center}
+  .chart-replay .data-bar{animation:dataBarGrow 1.3s cubic-bezier(.2,.78,.2,1) both;animation-delay:var(--delay,0ms)}
+  .chart-replay .data-line{animation:dataLineDraw 1.8s cubic-bezier(.3,.72,.2,1) both}
+  .chart-replay .data-area{animation:dataAreaIn 1.4s ease both}.chart-replay .data-dot{animation:dataDotPop .7s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:var(--delay,0ms)}
+  @keyframes dataBarGrow{to{transform:scaleY(1)}}@keyframes dataLineDraw{to{stroke-dashoffset:0}}@keyframes dataAreaIn{to{opacity:1}}@keyframes dataDotPop{to{transform:scale(1)}}@keyframes focusGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #climacasos>.card{min-height:0}
+  .climate-insight{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 12px}
+  .climate-insight .ci{border:1px solid var(--line);border-radius:7px;background:#F8FAFC;padding:9px 10px;min-width:0}
+  .climate-insight .ci span{display:block;font:700 8px Manrope;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .climate-insight .ci b{display:block;font:700 15px Manrope;color:var(--ink);margin-top:4px;white-space:nowrap}
+  .climate-insight .ci small{display:block;font:500 8px Manrope;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Ajuste de densidad: rail discreto y dos paneles analiticos equivalentes. */
+  body{padding-left:160px}
+  .sidebar{width:160px;padding:18px 10px 14px}.side-brand{padding:0 7px 20px;gap:9px}.brand-mark{width:32px;height:32px}.brand-mark img{width:21px;height:21px}
+  .side-brand strong{font-size:15px}.side-brand small{font-size:7.5px}.nav-label{padding-left:8px;font-size:8px}.sidebar nav a{padding:8px 8px;font-size:10.5px;gap:8px}.side-note{display:none}
+  .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;column-gap:14px}
+  #canal,#climacasos{grid-column:span 1;display:grid;grid-template-rows:minmax(86px,auto) 1fr;min-width:0}
+  #canal .canal-card,#climacasos>.card{height:100%;min-height:0}
+  .analytics-grid .sec-h{min-height:0;margin:0 0 14px;padding-bottom:2px;align-self:start}
+  .canal-grid{grid-template-columns:1fr;padding:0 12px}.canal-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 0 10px}
+  #chart{aspect-ratio:760/280}#chart2{aspect-ratio:720/300}
+  .prov:focus{outline:none}.prov:focus-visible{outline:none;stroke:#172033;stroke-width:2.3;filter:drop-shadow(0 0 3px rgba(49,87,200,.35))}
+  :root{--nav:#1D2939;--blue:#365C8D;--blue-soft:#EEF2F7;--green:#2F766D;--amber:#C58B3A;--red:#B84C59;--teal:#365C8D;--teal-d:#294B75;--teal-soft:#EEF2F7}
+  .map-isolating .prov:not(.is-hovered){fill:#B8C1CC!important;opacity:1;transition:fill .18s ease}
+  .map-isolating .prov.is-hovered{opacity:1;stroke:#fff;stroke-width:.8;transition:fill .18s ease}
+  /* Ficha provincial: grafico amplio y lectura continua. */
+  .prov-drawer{width:min(1040px,calc(100vw - 48px))}.drawer-body{grid-template-columns:minmax(300px,.82fr) minmax(480px,1.35fr);gap:16px 24px}
+  #dw-chart{height:300px}.dw-chart-head{padding-bottom:4px}.dw-chart-head b{font-size:14px}.dw-chart-sub{font-size:10.5px}
+  /* Desempeno: estado compacto, score principal y variables en una sola jerarquia. */
+  #modelo #model-banner .banner{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:12px;background:#fff;border:1px solid #DCE4F4;border-left:4px solid #3157C8;color:#344054;padding:12px 15px}
+  #modelo #model-banner .banner.ok b{color:#1D3F9B}#modelo #model-banner .banner.warn{border-left-color:#D98B2B}
+  #modelo .banner .bi{width:34px;height:34px;border-radius:8px;background:#EEF2FF;color:#3157C8;display:grid;place-items:center}.banner .bi:after{display:none!important}.banner .bi svg{width:20px;height:20px!important}
+  #modelo>.card{border-top:3px solid #3157C8}#modelo .mgrid{grid-template-columns:300px 1fr;gap:30px;align-items:stretch}
+  #modelo .gauge-wrap{background:#F7F9FC;border:1px solid #E7EBF2;border-radius:9px;padding:16px 16px 13px;display:flex;flex-direction:column;align-items:center}
+  #modelo #gauge{width:210px;height:125px}.gv{font-size:29px!important}.gl{font-size:10.5px;color:#53627A}
+  #modelo .metrics{width:100%;display:grid;grid-template-columns:1fr 1fr!important;gap:0!important;border-top:1px solid #E1E6EF;margin-top:15px!important}
+  #modelo .met{background:transparent!important;border:0;border-radius:0;padding:12px 10px 2px!important}#modelo .met+ .met{border-left:1px solid #E1E6EF}
+  #modelo .met .k{font-size:8.5px}#modelo .met .v{font-size:20px}.imp{margin-top:18px}.ir{gap:14px!important;margin-bottom:13px}.ir .b{height:8px!important;background:#EDF0F5!important}.ir .bf{background:#3157C8!important;border-radius:5px;box-shadow:none}
+  #model-right{padding:4px 0 0}#model-right h3{font-size:17px!important;letter-spacing:-.25px}#model-right p{font-size:11px!important;max-width:65ch}.model-right-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.model-meta{font:700 9px Manrope;color:#3157C8;background:#EEF2FF;border-radius:5px;padding:5px 8px;white-space:nowrap}.ir-value{text-align:right;color:#53627A;font-weight:700}
+  @media(max-width:1100px){body{padding-left:68px}.sidebar{width:68px;padding:18px 10px}.side-brand{justify-content:center;padding:0 0 18px}.side-brand>span:last-child,.nav-label,.sidebar nav a span:last-child{display:none}.sidebar nav a{justify-content:center;padding:11px}.nav-dot{width:8px;height:8px}}
+  @media(max-width:900px){#canal,#climacasos{grid-column:1/-1;display:block}.analytics-grid .sec-h{margin-bottom:9px}.canal-grid{grid-template-columns:1fr}.drawer-body,#modelo .mgrid{grid-template-columns:1fr}.dw-reason,.dw-metrics,.dw-reco,.dw-chart-head,#dw-chart{grid-column:1;grid-row:auto}}
+  @media(max-width:720px){body{padding-left:0;padding-bottom:68px}.sidebar{inset:auto 0 0 0;width:auto;height:64px;padding:8px 12px;display:block}.side-brand,.nav-label,.side-note{display:none}.sidebar nav{display:flex;flex-direction:row;justify-content:space-around}.sidebar nav a{padding:9px 12px}.canal-side,.climate-insight{grid-template-columns:1fr}.analytics-grid{display:block}}
+  @media(max-width:800px){.cmp-visual-grid{grid-template-columns:1fr}.cmp-focus{min-height:190px}}
+  @media(prefers-reduced-motion:reduce){.data-bar,.data-dot{transform:none!important}.data-line{stroke-dashoffset:0!important}.data-area{opacity:1!important}.chart-replay .data-bar,.chart-replay .data-line,.chart-replay .data-area,.chart-replay .data-dot,.focus-bar i:after{animation:none!important}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="side-brand" href="#panorama" aria-label="Vigía, inicio">
+    <span class="brand-mark"><img src="assets/vigia-logo.svg" alt=""></span>
+    <span><strong>Vigía</strong><small>Salud pública · EC</small></span>
+  </a>
+  <div class="nav-label">Centro de control</div>
+  <nav id="nav">
+    <a href="#panorama" class="on"><span class="nav-dot"></span><span>Panorama</span></a>
+    <a href="#canal"><span class="nav-dot"></span><span>Evolución</span></a>
+    <a href="#climacasos"><span class="nav-dot"></span><span>Clima y casos</span></a>
+    <a href="#modelo"><span class="nav-dot"></span><span>Modelo</span></a>
+  </nav>
+  <div class="side-note"><b>Vigilancia epidemiológica</b>Datos MSP, INEC, Open-Meteo, CHIRPS y Sentinel-1.<br>Unidad: provincia × semana.</div>
+</aside>
+<header class="topbar"><div class="topbar-inner">
+  <div class="crumb"><b>Panorama nacional</b><br>Priorización temprana de intervención</div>
+  <div class="spacer"></div>
+  <div class="live-pill" id="live-pill" title="Alertas recibidas en vivo desde Kafka">
+    <span class="live-dot"></span><span id="live-txt">en espera · sin flujo</span>
+  </div>
+  <div class="week-pill">SE 46 · 2026</div>
+  <div class="topbar-tools">
+    <button class="top-action" id="btn-pdf" title="Generar reporte para imprimir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h5M10 13h5M10 17h5"/></svg><span>Reporte</span></button>
+  </div>
+</div></header>
+
+<main class="workspace">
+  <!-- ============ PANORAMA ============ -->
+  <section id="panorama">
+    <div class="dashboard-head">
+      <div><h1>Centro nacional de alertas</h1><p>Riesgo epidemiológico y prioridad territorial para la semana activa.</p></div>
+      <div class="dashboard-controls">
+        <button class="cmp-btn" id="btn-cmp" title="Comparar las señales territoriales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3"/></svg>Comparar provincias</button>
+        <div class="seg" id="seg">
+          <button data-d="dengue" class="on">Dengue</button>
+          <button data-d="leptospirosis">Leptospirosis</button>
+        </div>
+      </div>
+    </div>
+    <!-- Tarjeta horizontal (hero) -->
+    <div class="card hero-band">
+      <div class="hero-head">
+        <span class="eyebrow" id="eyebrow">Señal predictiva · Dengue</span>
+      </div>
+      <h2 id="hero-title" class="hero-title">Riesgo de brote por provincia</h2>
+      <p class="lead" id="hero-lead"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <!-- Mapa grande + ranking al lado -->
+    <div class="mapgrid">
+      <div class="card map-panel" id="map-panel">
+        <div class="ch"><h3>Mapa interactivo de riesgo</h3><span id="map-hint">Haz click en una provincia para ver su detalle</span></div>
+        <div class="map-note" id="map-note">Probabilidad estimada de brote en las próximas 2 a 4 semanas.</div>
+        <div class="map-wrap" id="map-wrap">
+          <svg id="map" viewBox="0 0 560 372"></svg>
+        </div>
+        <div class="maplg" id="maplg"></div>
+      </div>
+      <div class="card rank-panel">
+        <div class="panel-head"><h2 id="rank-title">Prioridad de intervención</h2><p id="rank-sub">Provincias ordenadas por probabilidad estimada.</p></div>
+        <div class="rank" id="rank"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal de comparación entre enfermedades -->
+  <div class="cmp-modal" id="cmp-modal" aria-hidden="true">
+    <div class="cmp-dialog">
+      <div class="cmp-head">
+        <div>
+          <span class="eyebrow" style="margin-bottom:6px">Comparación · SE 46 · 2026</span>
+          <h3>Dengue vs. leptospirosis por provincia</h3>
+          <p class="cmp-sub">Compara ambas señales con la misma escala y muestra la respuesta territorial sugerida. Ambas son <b>predicciones a 2–4 semanas</b> con sus respectivos umbrales operativos (dengue 25 %, leptospirosis 10 % por su menor frecuencia).</p>
+        </div>
+        <button class="drawer-close" id="cmp-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-summary"><div class="cmp-kpi" id="cmp-kpis"></div></div>
+        <div class="cmp-visual-grid">
+          <div class="cmp-chart-shell">
+            <svg id="cmp-bubble" viewBox="0 0 720 430" role="img" aria-label="Matriz territorial de riesgo de dengue y señal de leptospirosis"></svg>
+            <div class="chart-tip" id="cmp-tip"></div>
+          </div>
+          <aside class="cmp-focus" id="cmp-focus" aria-live="polite"></aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalle contextual de provincia -->
+  <aside class="prov-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dw-name" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-lv" id="dw-lv">—</div>
+        <h3 id="dw-name">Provincia</h3>
+        <div class="drawer-sub" id="dw-sub">Semana activa</div>
+      </div>
+      <button class="drawer-close" id="dw-close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="dw-reason" id="dw-reason"></div>
+      <div class="dw-metrics" id="dw-metrics"></div>
+      <div class="dw-chart-head">
+        <div><b>Incidencia frente al umbral histórico</b><div class="dw-chart-sub">Azul: incidencia observada · ámbar: límite esperado · fondo rojo: semana en brote</div></div>
+        <div class="seg sm" id="dw-seg">
+          <button data-r="20" class="on">Últimas 20 sem.</button>
+          <button data-r="full">Año</button>
+        </div>
+      </div>
+      <svg id="dw-chart" viewBox="0 0 520 240"></svg>
+      <div class="dw-reco" id="dw-reco"></div>
+    </div>
+  </aside>
+  <div class="drawer-scrim" id="dw-scrim"></div>
+
+  <div class="analytics-grid">
+  <!-- ============ CANAL ============ -->
+  <section id="canal">
+    <div class="sec-h"><div><div class="t">Vigilancia</div><h2>Canal endémico por provincia</h2>
+      <p>Cada columna es la incidencia semanal observada. Las columnas rojas identifican de inmediato las semanas que superaron el <b>umbral histórico</b>; la línea naranja muestra cómo cambia ese límite durante el año.</p></div></div>
+    <div class="card canal-card">
+      <div class="selbar canal-bar">
+        <div class="canal-sel"><span>Provincia</span><select id="sel-prov"></select></div>
+        <div class="canal-sel"><span>Año</span><div class="seg sm" id="canal-year"></div></div>
+        <span id="canal-badge" class="canal-badge"></span>
+      </div>
+      <div class="canal-grid">
+        <div class="canal-chart-wrap">
+          <svg id="chart" viewBox="0 0 760 280"></svg>
+          <div class="chart-tip" id="canal-tip"></div>
+        </div>
+        <aside class="canal-side" id="canal-side"></aside>
+      </div>
+      <div class="clg">
+        <span class="k"><i style="width:14px;height:10px;display:inline-block;border-radius:2px;background:#6F89D5"></i>Incidencia semanal</span>
+        <span class="k"><i style="width:14px;height:10px;display:inline-block;border-radius:2px;background:#D64550"></i>Semana sobre el umbral</span>
+        <span class="k"><i style="width:18px;height:0;border-top:2.5px solid #E0922E;display:inline-block"></i>Umbral histórico de alerta</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLIMA vs CASOS ============ -->
+  <section id="climacasos">
+    <div class="sec-h"><div><div class="t">Relación</div><h2>¿Las lluvias anticipan los brotes?</h2>
+      <p>La banda <b style="color:#3F6FAF">azul</b> es la lluvia semanal real. La banda <b style="color:#176C5A">verde</b>, debajo, es la incidencia observada esa misma semana. Al pasar el cursor por cualquier semana, el sistema muestra <b>también</b> qué pasó con los casos unas semanas después — es la ventana de anticipación que aprovecha el modelo predictivo.</p></div></div>
+    <div class="card">
+      <div class="selbar">
+        <span style="font-size:13px;color:var(--muted)">Provincia</span>
+        <select id="sel-cl"></select>
+        <span id="cl-badge" style="font-size:12.5px;color:var(--faint);margin-left:auto"></span>
+      </div>
+      <div class="canal-chart-wrap"><svg id="chart2" viewBox="0 0 720 300"></svg><div class="chart-tip" id="climate-tip"></div></div>
+      <div class="clg">
+        <span class="k"><i style="width:14px;height:10px;display:inline-block;border-radius:2px;background:#6FA7D8"></i>Banda superior · lluvia semanal</span>
+        <span class="k"><i style="width:18px;height:3px;display:inline-block;border-radius:2px;background:#176C5A"></i>Línea inferior · incidencia semanal exacta</span>
+      </div>
+      <div class="climate-insight" id="climate-insight"></div>
+    </div>
+  </section>
+
+  <!-- ============ MODELO ============ -->
+  <section id="modelo">
+    <div class="sec-h"><div><div class="t">Inteligencia</div><h2>Desempeño del sistema predictivo</h2>
+      <p>El sistema se entrena con los años 2020–2024 (reservando 2024 para calibrar el umbral de alerta) y se evalúa en 2025–2026, semanas que nunca vio. Esta validación temporal demuestra cómo se comportaría en producción.</p></div></div>
+    <div id="model-banner"></div>
+    <div class="card" style="padding:22px">
+      <div class="mgrid">
+        <div class="gauge-wrap">
+          <svg id="gauge" viewBox="0 0 220 140"></svg>
+          <div class="gv" id="gauge-v">-</div><div class="gl">AUC (capacidad de distinguir)</div>
+          <div class="metrics" style="width:100%" id="metrics"></div>
+        </div>
+        <div id="model-right"></div>
+      </div>
+    </div>
+    <div class="sec-h" style="margin-top:30px"><div><div class="t">Comparación</div><h2>Alcance por enfermedad</h2>
+      <p>Ambas enfermedades reciben predicción anticipada a 2–4 semanas con su propio modelo Random Forest. Dengue alcanza un AUC alto (0.80); leptospirosis uno moderado (0.60) por su menor frecuencia, y se complementa con el canal endémico como vigilancia observada.</p></div></div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+  </div>
+
+</main>
+
+<footer class="workspace foot">
+  <span>Vigía · Inteligencia epidemiológica para Ecuador</span>
+  <span>MSP, INEC, Open-Meteo, CHIRPS y Sentinel-1 · Procesamiento con Spark MLlib sobre HDFS + Kafka</span>
+</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const PATHS=/*__PATHS__*/0, RISK=/*__RISK__*/0, CANAL=/*__CANAL__*/0, MODELO=/*__MODELO__*/0, POBL=/*__POBL__*/0, CASLLU=/*__CASLLU__*/0, DETALLE=/*__DETALLE__*/0;
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+// Mapa de nombres oficiales con tildes/ñ (los datos vienen sin acentos)
+const PROV_OFICIAL={'canar':'Cañar','bolivar':'Bolívar','galapagos':'Galápagos','los rios':'Los Ríos','sucumbios':'Sucumbíos','santo domingo de los tsachilas':'Santo Domingo de los Tsáchilas','manabi':'Manabí'};
+const cap=s=>{const low=s.toLowerCase();return PROV_OFICIAL[low]||low.replace(/(^|\s)\S/g,c=>c.toUpperCase());};
+const pct=v=>Math.round(v*100)+'%';
+function ramp(v,st){v=Math.max(0,Math.min(1,v));let i=0;while(i<st.length-2&&v>st[i+1][0])i++;
+  const a=st[i],b=st[i+1],t=(v-a[0])/(b[0]-a[0]);
+  const c=a[1].map((ch,k)=>Math.round(ch+(b[1][k]-ch)*t));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('');}
+const SC=[[0,[47,118,109]],[.5,[197,139,58]],[1,[184,76,89]]];
+const color=v=>ramp(v,SC);
+let DIS='dengue';
+const CFG={
+  dengue:{alert:.33,eyebrow:'Señal predictiva · Dengue',title:'Riesgo de brote<br>por provincia',
+    lead:'El sistema anticipa dónde puede aparecer un brote en las próximas 2 a 4 semanas para priorizar la respuesta territorial del MSP y los GAD.',
+    legend:[['#2F766D','Bajo','< 33 %'],['#C58B3A','Medio','33 – 66 %'],['#B84C59','Alto','> 66 %'],['#D9DEE6','Sin dato','']],
+    note:'Probabilidad estimada de brote en las próximas 2 a 4 semanas.',
+    s1:'Provincias en alerta',s1s:'riesgo medio o alto',s2:'Riesgo máximo',s3v:'2–4',s3u:' sem',s3:'Anticipación',s3s:'ventana de alerta',
+    rankt:'Prioridad de intervención',ranks:'Provincias ordenadas por probabilidad estimada de brote.'},
+  leptospirosis:{alert:.10,eyebrow:'Señal predictiva · Leptospirosis',title:'Riesgo de brote<br>por provincia',
+    lead:'El sistema anticipa dónde puede aparecer un brote de leptospirosis en las próximas 2 a 4 semanas. Modelo moderado (AUC 0.60) por la baja frecuencia de la enfermedad; se complementa con el canal endémico como vigilancia.',
+    legend:[['#2F766D','Bajo','< 10 %'],['#C58B3A','Medio','10 – 66 %'],['#B84C59','Alto','> 66 %'],['#D9DEE6','Sin dato','']],
+    note:'Probabilidad estimada de brote en las próximas 2 a 4 semanas.',
+    s1:'Provincias en alerta',s1s:'riesgo medio o alto',s2:'Riesgo máximo',s3v:'2–4',s3u:' sem',s3:'Anticipación',s3s:'ventana de alerta',
+    rankt:'Prioridad de intervención',ranks:'Provincias ordenadas por probabilidad estimada de brote.'}
+};
+const provsAll=PATHS.map(p=>p.name);
+
+/* ---------- PANORAMA ---------- */
+function renderPanorama(){
+  const c=CFG[DIS], R=RISK[DIS];
+  document.getElementById('eyebrow').textContent=c.eyebrow;
+  document.getElementById('hero-title').innerHTML=c.title;
+  document.getElementById('hero-lead').textContent=c.lead;
+  document.getElementById('rank-title').textContent=c.rankt;
+  document.getElementById('rank-sub').textContent=c.ranks;
+  // stats
+  const entries=Object.entries(R).sort((a,b)=>b[1]-a[1]);
+  const nAlert=Object.values(R).filter(v=>v>=c.alert).length;
+  const st=document.getElementById('stats');
+  st.innerHTML=`
+    <div class="stat"><div class="k">${c.s1}</div><div class="v">${nAlert}</div><div class="s">${c.s1s}</div></div>
+    <div class="stat"><div class="k">${c.s2}</div><div class="v tl">${pct(entries[0][1])}</div><div class="s">${cap(entries[0][0])}</div></div>
+    <div class="stat"><div class="k">${c.s3}</div><div class="v">${c.s3v}<span style="font-size:15px;font-weight:600">${c.s3u}</span></div><div class="s">${c.s3s}</div></div>
+    <div class="stat"><div class="k">Cobertura territorial</div><div class="v">${entries.length}</div><div class="s">provincias evaluadas</div></div>`;
+  // legend con rangos
+  document.getElementById('maplg').innerHTML=c.legend.map(l=>`<span class="k"><i style="background:${l[0]}"></i>${l[1]}${l[2]?' <em>'+l[2]+'</em>':''}</span>`).join('');
+  // nota explicativa sobre el mapa
+  const mn=document.getElementById('map-note'); if(mn) mn.textContent=c.note;
+  // crumb del header con el enfoque activo
+  const cr=document.querySelector('.topbar .crumb');
+  if(cr) cr.innerHTML='<b>'+(DIS==='dengue'?'Predicción de riesgo · Dengue':'Predicción de riesgo · Leptospirosis')+'</b><br>Priorización territorial a 2–4 semanas';
+  renderMap(); renderRank();
+}
+// Helper: posiciona un tooltip respecto a un contenedor haciendo flip
+// cuando no cabe a la derecha, y clampa verticalmente dentro del área.
+function posTip(tip, container, anchorX, anchorY){
+  if(!container){container=document.body;}
+  const wRect = container.getBoundingClientRect();
+  const tipW = tip.offsetWidth || 180;
+  const tipH = tip.offsetHeight || 80;
+  const PAD = 10;
+  const spaceRight = wRect.width - anchorX;
+  if(spaceRight >= tipW + 20){
+    tip.style.left = (anchorX + 14) + 'px';
+    tip.style.transform = 'translate(0, -50%)';
+  } else {
+    tip.style.left = Math.max(PAD, anchorX - 14) + 'px';
+    tip.style.transform = 'translate(-100%, -50%)';
+  }
+  const topY = Math.max(PAD + tipH/2, Math.min(wRect.height - PAD - tipH/2, anchorY));
+  tip.style.top = topY + 'px';
+}
+// Para tooltips fixed (al cursor, viewport-relative) con flip
+function posTipFixed(tip, clientX, clientY){
+  const tipW = tip.offsetWidth || 180;
+  const tipH = tip.offsetHeight || 80;
+  const PAD = 10;
+  let x = clientX + 14;
+  if(x + tipW + PAD > window.innerWidth) x = clientX - tipW - 14;
+  x = Math.max(PAD, x);
+  let y = clientY + 14;
+  if(y + tipH + PAD > window.innerHeight) y = clientY - tipH - 14;
+  y = Math.max(PAD, y);
+  tip.style.left = x + 'px';
+  tip.style.top  = y + 'px';
+}
+function pintaMapa(svg, dis){
+  const R=RISK[dis], det=(DETALLE&&DETALLE[dis])||{};
+  const tip=document.getElementById('tip');
+  svg.innerHTML='';
+  // Galápagos: caja al lado izquierdo, un poco bajo la mitad del mapa
+  svg.appendChild(el('rect',{x:6,y:206,width:134,height:84,rx:11,fill:'#F4F7F5',stroke:'#DDE6E2'}));
+  const gl=el('text',{x:16,y:224,'font-family':'Manrope','font-size':11,fill:'#8B9A96'});gl.textContent='Galápagos';svg.appendChild(gl);
+  // El Ecuador continental se desplaza a la derecha para dejar sitio a Galápagos
+  const grupoContinente=el('g',{transform:'translate(110,0)'});
+  svg.appendChild(grupoContinente);
+  PATHS.forEach(p=>{
+    const v=R[p.name]; const d=det[p.name]||{};
+    const pa=el('path',{d:p.d,class:'prov','data-name':p.name,'data-dis':dis,fill:v==null?'#D9DEE6':color(v)});
+    pa.addEventListener('mouseenter',()=>{
+      svg.classList.add('map-isolating'); pa.classList.add('is-hovered');
+    });
+    pa.addEventListener('mousemove',e=>{
+      tip.style.opacity=1;
+      const lab=dis==='dengue'?'Riesgo estimado':'Incidencia vs. canal';
+      const extra = (d.lluvia_4s!=null)?`<span class="tp">Lluvia · ${d.lluvia_4s} mm (últ. 4 sem)</span>`:'';
+      const agua = (d.agua_pct!=null)?`<span class="tp">Agua estancada · ${d.agua_pct}%</span>`:'';
+      tip.innerHTML='<b>'+cap(p.name)+'</b><span class="tp">'+(v==null?'sin dato':lab+' '+pct(v))+'</span>'+extra+agua+'<span class="tp" style="color:#AFC0FF;margin-top:4px">Click para ver detalle</span>';
+      posTipFixed(tip, e.clientX, e.clientY);
+    });
+    pa.addEventListener('mouseleave',()=>{
+      tip.style.opacity=0; pa.classList.remove('is-hovered');
+      // si ninguna sigue hovered, quitar el isolating del svg
+      if(!svg.querySelector('.prov.is-hovered')) svg.classList.remove('map-isolating');
+    });
+    pa.addEventListener('click',()=>{sincronizarProvincia(p.name);abrirDrawer(p.name, dis);});
+    pa.setAttribute('tabindex','0'); pa.setAttribute('role','button'); pa.setAttribute('aria-label',cap(p.name)+': '+(v==null?'sin dato':pct(v)));
+    pa.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sincronizarProvincia(p.name);abrirDrawer(p.name,dis);}});
+    if(p.name==='GALAPAGOS'){
+      // Mover las islas a la parte baja de la caja (debajo del label), evitando solape con el texto
+      const grp=el('g',{transform:'translate(-435,-85)'});
+      grp.appendChild(pa);
+      svg.appendChild(grp);
+    } else {
+      // Dentro del grupo continental desplazado
+      grupoContinente.appendChild(pa);
+    }
+  });
+}
+function renderMap(){ pintaMapa(document.getElementById('map'), DIS); }
+
+/* ---------- Comparacion territorial ---------- */
+function abrirComparacion(){
+  construirComparacion();
+  document.getElementById('cmp-modal').classList.add('on');
+  document.getElementById('cmp-modal').setAttribute('aria-hidden','false');
+}
+function cerrarComparacion(){
+  document.getElementById('cmp-modal').classList.remove('on');
+  document.getElementById('cmp-modal').setAttribute('aria-hidden','true');
+}
+document.getElementById('btn-cmp').onclick=abrirComparacion;
+document.getElementById('cmp-close').onclick=cerrarComparacion;
+document.getElementById('cmp-modal').addEventListener('click',e=>{ if(e.target.id==='cmp-modal') cerrarComparacion(); });
+
+function construirComparacion(){
+  const denThreshold=CFG.dengue.alert, lepThreshold=CFG.leptospirosis.alert;
+  const matrixRows=Object.keys(RISK.dengue).filter(name=>RISK.leptospirosis[name]!=null)
+    .map(name=>({name,den:RISK.dengue[name]||0,lep:RISK.leptospirosis[name]||0}))
+    .sort((a,b)=>Math.max(b.den/denThreshold,b.lep/lepThreshold)-Math.max(a.den/denThreshold,a.lep/lepThreshold));
+  const totals={both:0,den:0,lep:0,ok:0};
+  matrixRows.forEach(row=>{const d=row.den>=denThreshold,l=row.lep>=lepThreshold;totals[d&&l?'both':d?'den':l?'lep':'ok']++;});
+  document.getElementById('cmp-kpis').innerHTML=`
+    <div class="k"><b>${totals.both}</b><span>Doble alerta</span></div>
+    <div class="k"><b>${totals.den}</b><span>Solo dengue</span></div>
+    <div class="k"><b>${totals.lep}</b><span>Solo leptospirosis</span></div>
+    <div class="k"><b>${totals.ok}</b><span>Sin señal</span></div>`;
+  const svg=document.getElementById('cmp-bubble');svg.innerHTML='';
+  const W=720,H=430,pl=62,pr=24,pt=28,pb=52,pw=W-pl-pr,ph=H-pt-pb;
+  const X=v=>pl+Math.max(0,Math.min(1,v))*pw,Y=v=>pt+(1-Math.max(0,Math.min(1,v)))*ph;
+  const meta=row=>{const d=row.den>=denThreshold,l=row.lep>=lepThreshold;
+    return d&&l?{key:'both',label:'Doble alerta',action:'Intervención integral',col:'#D64550',soft:'#FDEBED',copy:'Ambas señales están elevadas. Conviene coordinar vigilancia clínica, control vectorial y respuesta territorial.'}:
+      d?{key:'den',label:'Solo dengue',action:'Control vectorial',col:'#E58B24',soft:'#FFF3DE',copy:'El riesgo predictivo de dengue supera el umbral. Prioriza eliminación de criaderos y preparación de brigadas.'}:
+      l?{key:'lep',label:'Solo leptospirosis',action:'Vigilancia hídrica',col:'#7A55D9',soft:'#F0EAFF',copy:'La señal observada de leptospirosis supera su canal. Refuerza vigilancia posterior a lluvias e inundaciones.'}:
+      {key:'ok',label:'Sin señal',action:'Monitoreo regular',col:'#249578',soft:'#EAF7F1',copy:'Ninguna señal supera el umbral operativo. Mantén vigilancia rutinaria y seguimiento semanal.'};};
+  const q=[
+    {x:pl,y:pt,w:X(denThreshold)-pl,h:Y(lepThreshold)-pt,fill:'#F6F2FF',label:'Solo leptospirosis',lx:pl+12,ly:pt+18,col:'#7756C9'},
+    {x:X(denThreshold),y:pt,w:W-pr-X(denThreshold),h:Y(lepThreshold)-pt,fill:'#FFF1F2',label:'Doble alerta',lx:X(denThreshold)+12,ly:pt+18,col:'#C83F4D'},
+    {x:pl,y:Y(lepThreshold),w:X(denThreshold)-pl,h:H-pb-Y(lepThreshold),fill:'#EFF9F5',label:'Sin señal',lx:pl+12,ly:Y(lepThreshold)+20,col:'#21836B'},
+    {x:X(denThreshold),y:Y(lepThreshold),w:W-pr-X(denThreshold),h:H-pb-Y(lepThreshold),fill:'#FFF7E9',label:'Solo dengue',lx:X(denThreshold)+12,ly:Y(lepThreshold)+20,col:'#B36D19'}];
+  q.forEach(a=>{svg.appendChild(el('rect',{x:a.x,y:a.y,width:a.w,height:a.h,fill:a.fill}));const t=el('text',{x:a.lx,y:a.ly,fill:a.col,class:'quadrant-label'});t.textContent=a.label;svg.appendChild(t);});
+  for(let i=0;i<=4;i++){
+    const v=i/4,x=X(v),y=Y(v);
+    svg.appendChild(el('line',{x1:x,y1:pt,x2:x,y2:H-pb,stroke:'#E6EAF1','stroke-width':1}));
+    svg.appendChild(el('line',{x1:pl,y1:y,x2:W-pr,y2:y,stroke:'#E6EAF1','stroke-width':1}));
+    const tx=el('text',{x,y:H-28,'text-anchor':'middle','font-family':'Manrope','font-size':10,fill:'#718096'});tx.textContent=Math.round(v*100)+'%';svg.appendChild(tx);
+    const ty=el('text',{x:pl-10,y:y+4,'text-anchor':'end','font-family':'Manrope','font-size':10,fill:'#718096'});ty.textContent=Math.round(v*100)+'%';svg.appendChild(ty);
+  }
+  svg.appendChild(el('line',{x1:X(denThreshold),y1:pt,x2:X(denThreshold),y2:H-pb,stroke:'#D98B2B','stroke-width':1.5,'stroke-dasharray':'6 5'}));
+  svg.appendChild(el('line',{x1:pl,y1:Y(lepThreshold),x2:W-pr,y2:Y(lepThreshold),stroke:'#D98B2B','stroke-width':1.5,'stroke-dasharray':'6 5'}));
+  const xl=el('text',{x:(pl+W-pr)/2,y:H-7,'text-anchor':'middle','font-family':'Manrope','font-size':11,'font-weight':700,fill:'#3157C8'});xl.textContent='Riesgo de brote de dengue · predicción';svg.appendChild(xl);
+  const yl=el('text',{x:16,y:(pt+H-pb)/2,transform:`rotate(-90 16 ${(pt+H-pb)/2})`,'text-anchor':'middle','font-family':'Manrope','font-size':11,'font-weight':700,fill:'#7756C9'});yl.textContent='Leptospirosis · señal observada';svg.appendChild(yl);
+  const maxPop=Math.max(1,...matrixRows.map(r=>Number(POBL[r.name]||POBL[cap(r.name)]||0)));
+  const tip=document.getElementById('cmp-tip'),focus=document.getElementById('cmp-focus');
+  function selectRow(row,node){
+    svg.querySelectorAll('.cmp-bubble').forEach(n=>n.classList.toggle('is-active',n===node));
+    const m=meta(row),mode=row.lep/lepThreshold>row.den/denThreshold?'leptospirosis':'dengue';
+    focus.innerHTML=`<span class="focus-kicker">Provincia seleccionada</span><h4>${cap(row.name)}</h4><span class="focus-state" style="background:${m.soft};color:${m.col}">${m.label}</span>
+      <div class="focus-bars"><div class="focus-bar"><span>Riesgo dengue</span><b>${pct(row.den)}</b><i style="--value:${pct(row.den)};--color:#E58B24"></i></div><div class="focus-bar"><span>Señal leptospirosis</span><b>${pct(row.lep)}</b><i style="--value:${pct(row.lep)};--color:#7A55D9"></i></div></div>
+      <p><b style="color:var(--ink)">${m.action}.</b> ${m.copy}</p><button type="button">Abrir ficha provincial</button>`;
+    focus.querySelector('button').onclick=()=>{cerrarComparacion();abrirDrawer(row.name,mode);};
+  }
+  matrixRows.forEach((row,index)=>{
+    const m=meta(row),pop=Number(POBL[row.name]||POBL[cap(row.name)]||0),r=7+7*Math.sqrt(pop/maxPop);
+    const hash=[...row.name].reduce((a,c)=>a+c.charCodeAt(0),0),jx=((hash%5)-2)*2.2,jy=(((hash>>2)%5)-2)*2.2;
+    const c=el('circle',{cx:X(row.den)+jx,cy:Y(row.lep)+jy,r,fill:m.col,'fill-opacity':.78,stroke:'#fff','stroke-width':1.8,class:'cmp-bubble data-dot',tabindex:0,role:'button','aria-label':`${cap(row.name)}: dengue ${pct(row.den)}, leptospirosis ${pct(row.lep)}`,style:`--delay:${index*24}ms`});
+    c.addEventListener('mouseenter',()=>{
+      tip.style.opacity=1;
+      tip.innerHTML=`<b>${cap(row.name)}</b><div>Dengue ${pct(row.den)}</div><div>Leptospirosis ${pct(row.lep)}</div><div style="color:#C8D4ED;margin-top:3px">${m.action}</div>`;
+      // posicionar en coords del svg contenedor, con flip automático
+      const wrap=svg.parentNode;
+      const rect=svg.getBoundingClientRect();
+      const sx=rect.width/W, sy=rect.height/H;
+      const anchorX = (X(row.den)+jx) * sx;
+      const anchorY = (Y(row.lep)+jy) * sy;
+      posTip(tip, wrap, anchorX, anchorY);
+    });
+    c.addEventListener('mouseleave',()=>tip.style.opacity=0);c.addEventListener('click',()=>selectRow(row,c));
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRow(row,c);}});svg.appendChild(c);
+  });
+  if(matrixRows.length){const first=svg.querySelector('.cmp-bubble');selectRow(matrixRows[0],first);}
+  replayDataMotion(svg);
+}
+
+/* ---------- Detalle contextual de provincia ---------- */
+let DW_PROV=null, DW_RANGE='20';
+function nivelTxt(v){ if(v==null) return ['sd','Sin dato']; if(v>=.66) return ['alto','Alto']; if(v>=.33) return ['medio','Medio']; return ['bajo','Bajo']; }
+function abrirDrawer(prov, dis){
+  DW_PROV={prov,dis};
+  const R=RISK[dis][prov]; const d=(DETALLE[dis]||{})[prov]||{};
+  const [lvCls,lvTxt]=nivelTxt(R);
+  document.getElementById('dw-name').textContent=cap(prov);
+  const lv=document.getElementById('dw-lv'); lv.className='drawer-lv '+lvCls; lv.textContent=(R==null?'Sin dato':lvTxt+' · '+pct(R));
+  document.getElementById('dw-sub').textContent=(dis==='dengue'?'Predicción · Dengue · ':'Predicción · Leptospirosis · ')+'SE '+DETALLE.se+' · '+DETALLE.anio;
+  // razones en lenguaje humano
+  const razones=[];
+  if(d.lluvia_4s!=null) razones.push(d.lluvia_4s>120?'<b>lluvia abundante</b> en las últimas 4 semanas ('+d.lluvia_4s+' mm)':d.lluvia_4s>60?'lluvia moderada ('+d.lluvia_4s+' mm en 4 sem.)':'lluvia baja ('+d.lluvia_4s+' mm en 4 sem.)');
+  if(d.agua_pct!=null && d.agua_pct>0) razones.push((d.agua_pct>5?'<b>'+d.agua_pct+'% de agua estancada</b>':d.agua_pct+'% de agua estancada')+' detectada por satélite Sentinel-1');
+  if(d.temp!=null) razones.push('temperatura promedio '+d.temp+' °C');
+  if(d.humedad!=null) razones.push('humedad '+d.humedad+'%');
+  const motivo = (R==null)?'No hay datos de modelo para esta provincia en la semana activa.' :
+    (dis==='dengue' ? `Riesgo <b>${lvTxt.toLowerCase()}</b> estimado por el sistema predictivo en las próximas 2 a 4 semanas. Condiciones detectadas: `+razones.join('; ')+'.' :
+     `Incidencia observada frente al canal endémico: nivel <b>${lvTxt.toLowerCase()}</b>. Condiciones actuales: `+razones.join('; ')+'.');
+  document.getElementById('dw-reason').innerHTML=motivo;
+  // metricas
+  const m=document.getElementById('dw-metrics');
+  const mk=(k,v,u,s)=>`<div class="dw-m"><div class="k">${k}</div><div class="v">${v!=null?v:'—'}<span class="u">${u||''}</span></div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  m.innerHTML = mk('Lluvia · últimas 4 sem.', d.lluvia_4s, ' mm','Acumulada semanal')
+             + mk('Agua estancada', d.agua_pct, ' %','Sentinel-1 SAR')
+             + mk('Temperatura', d.temp, ' °C','Promedio últimas 4 sem.')
+             + mk('Humedad relativa', d.humedad, ' %','Promedio últimas 4 sem.')
+             + mk('Incidencia actual', d.tasa_actual, ' /100 k','Casos nuevos por 100 mil hab.')
+             + mk((dis==='dengue'?'Riesgo estimado':'Incidencia vs. canal'), R!=null?pct(R):null, '', dis==='dengue'?'Probabilidad de brote 2-4 sem.':'Nivel observado frente al umbral');
+  // mini chart
+  dibujaMiniChart(d);
+  // recomendacion
+  const reco=document.getElementById('dw-reco');
+  if(R==null){reco.innerHTML='<b>Sin recomendación</b>: no hay datos suficientes esta semana.'}
+  else if(R>=.66) reco.innerHTML='<b>Intervención prioritaria.</b> Fumigación en zonas urbanas, eliminación de criaderos en viviendas, campaña de prevención puerta a puerta y vigilancia clínica reforzada.';
+  else if(R>=.33) reco.innerHTML='<b>Preparar brigadas.</b> Verificar stock de insecticida, planificar operativos de eliminación de criaderos y reforzar comunicación con la comunidad.';
+  else reco.innerHTML='<b>Vigilancia regular.</b> Mantener control vectorial habitual y monitorear condiciones climáticas.';
+  // UI
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer').setAttribute('aria-hidden','false');
+  document.getElementById('dw-scrim').classList.add('on');
+  // resalta provincia seleccionada
+  document.querySelectorAll('.prov').forEach(n=>n.classList.toggle('sel', n.getAttribute('data-name')===prov && n.getAttribute('data-dis')===dis));
+}
+function cerrarDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer').setAttribute('aria-hidden','true');
+  document.getElementById('dw-scrim').classList.remove('on');
+  document.querySelectorAll('.prov.sel').forEach(n=>n.classList.remove('sel'));
+  DW_PROV=null;
+}
+document.getElementById('dw-close').onclick=cerrarDrawer;
+document.getElementById('dw-scrim').onclick=cerrarDrawer;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrarDrawer(); });
+document.querySelectorAll('#dw-seg button').forEach(b=>b.onclick=()=>{
+  DW_RANGE=b.dataset.r; document.querySelectorAll('#dw-seg button').forEach(x=>x.classList.toggle('on',x===b));
+  if(DW_PROV){ const d=(DETALLE[DW_PROV.dis]||{})[DW_PROV.prov]||{}; dibujaMiniChart(d); }
+});
+
+function dibujaMiniChart(d){
+  const svg=document.getElementById('dw-chart'); svg.innerHTML='';
+  const serie = DW_RANGE==='20' ? (d.s20||[]) : (d.anio||[]).map(r=>[r[0], r[1], r[2], r[3]]);
+  if(!serie.length){const t=el('text',{x:260,y:120,'text-anchor':'middle',fill:'#8B9A96','font-family':'Manrope','font-size':12});t.textContent='Sin datos';svg.appendChild(t);return;}
+  const W=520,H=240,pl=44,pr=18,pt=18,pb=34;
+  const ymax=1.14*Math.max(0.5,...serie.flatMap(r=>[r[1],r[2]]));
+  const X=i=>pl+(serie.length<=1?0:i/(serie.length-1))*(W-pl-pr);
+  const Y=v=>H-pb-(Math.min(v,ymax)/ymax)*(H-pt-pb);
+  for(let i=0;i<=4;i++){const yv=ymax*i/4,y=Y(yv);
+    svg.appendChild(el('line',{x1:pl,y1:y,x2:W-pr,y2:y,stroke:'#EEF1F5','stroke-dasharray':i===0?'0':'2 3'}));
+    const t=el('text',{x:pl-6,y:y+3,'text-anchor':'end','font-family':'Manrope','font-size':9.5,fill:'#8B9A96'});
+    t.textContent= ymax<2?yv.toFixed(2): ymax<10?yv.toFixed(1):Math.round(yv); svg.appendChild(t);}
+  const bandW=Math.max(8,(W-pl-pr)/Math.max(serie.length-1,1)*.72);
+  serie.forEach((r,i)=>{if(r[3])svg.appendChild(el('rect',{x:X(i)-bandW/2,y:pt,width:bandW,height:H-pt-pb,rx:3,fill:'#FFF0F1'}));});
+  const casos=serie.map((r,i)=>[X(i),Y(r[1])]),limite=serie.map((r,i)=>[X(i),Y(r[2])]);
+  const linea = pts => 'M'+pts.map(p=>p[0]+','+p[1]).join(' L');
+  const area = linea(casos)+` L${X(serie.length-1)},${Y(0)} L${X(0)},${Y(0)} Z`;
+  svg.appendChild(el('path',{d:area,fill:'#E9EEFF',class:'data-area'}));
+  svg.appendChild(el('path',{d:linea(limite),fill:'none',stroke:'#E0922E','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round',class:'data-line'}));
+  svg.appendChild(el('path',{d:linea(casos),fill:'none',stroke:'#3157C8','stroke-width':2.8,'stroke-linecap':'round','stroke-linejoin':'round',class:'data-line'}));
+  const li=serie.length-1;
+  svg.appendChild(el('circle',{cx:X(li),cy:Y(serie[li][1]),r:4,fill:'#3157C8',stroke:'#fff','stroke-width':1.8,class:'data-dot',style:'--delay:720ms'}));
+  const idxs=[0, Math.floor(serie.length/2), serie.length-1];
+  idxs.forEach(i=>{
+    const lbl = typeof serie[i][0]==='string' ? serie[i][0].replace('·SE',' SE') : 'SE '+serie[i][0];
+    const t=el('text',{x:X(i),y:H-14,'text-anchor':i===0?'start':i===serie.length-1?'end':'middle','font-family':'Manrope','font-size':9.5,fill:'#8B9A96'});
+    t.textContent=lbl; svg.appendChild(t);
+  });
+  replayDataMotion(svg);
+}
+function renderRank(){
+  const R=RISK[DIS],rank=document.getElementById('rank');rank.innerHTML='';
+  const top=Object.entries(R).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  top.forEach((d,i)=>{const row=document.createElement('div');row.className='row';
+    row.tabIndex=0; row.setAttribute('role','button'); row.setAttribute('aria-label',cap(d[0])+', '+pct(d[1])+'. Abrir detalle provincial');
+    row.innerHTML=`<div class="n">${String(i+1).padStart(2,'0')}</div>
+      <div><div class="nm">${cap(d[0])}</div><div class="track"><div class="fill" style="width:${pct(d[1])};background:${color(d[1])};animation-delay:${i*.04}s"></div></div></div>
+      <div class="pct">${pct(d[1])}</div>`;
+    row.addEventListener('click',()=>abrirDrawer(d[0],DIS));
+    row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirDrawer(d[0],DIS);}});
+    rank.appendChild(row);});
+}
+
+/* ---------- CANAL (interactivo) ---------- */
+function fmtY(v,ymax){if(ymax<2) return v.toFixed(2); if(ymax<10) return v.toFixed(1); return Math.round(v).toString();}
+const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+function mesDeSE(se){ return MESES[Math.min(11, Math.floor((se-1)/52*12))]; }
+let CANAL_CTX={prov:null, dis:null, anio:null, serie:null};
+function replayDataMotion(svg){
+  svg.querySelectorAll('.data-line').forEach(path=>{if(path.getTotalLength)path.style.setProperty('--data-length',Math.ceil(path.getTotalLength()));});
+  svg.classList.remove('chart-replay');void svg.getBoundingClientRect();requestAnimationFrame(()=>svg.classList.add('chart-replay'));
+}
+function buildChart(svg,serie,prov){
+  svg.innerHTML='';
+  CANAL_CTX.serie=serie; CANAL_CTX.prov=prov;
+  if(!serie||!serie.length){const t=el('text',{x:280,y:150,'text-anchor':'middle',fill:'#8B9A96','font-family':'Manrope','font-size':13});t.textContent='Sin datos para esta provincia en el año seleccionado';svg.appendChild(t);return;}
+  const W=760,H=280,pl=48,pr=16,pt=22,pb=36;
+  const s=serie.map(r=>({se:r[0],t:r[1],lim:r[2],b:r[3]}));
+  const ymax=1.15*Math.max(...s.map(d=>Math.max(d.t,d.lim)),0.5);
+  const X=se=>pl+(se-1)/51*(W-pl-pr),Y=v=>H-pb-(Math.min(v,ymax)/ymax)*(H-pt-pb);
+  const defs=el('defs',{});
+  const normal=el('linearGradient',{id:'canalNormal',x1:0,y1:0,x2:0,y2:1});normal.appendChild(el('stop',{offset:'0%','stop-color':'#5E7DDA'}));normal.appendChild(el('stop',{offset:'100%','stop-color':'#AFC0F0'}));defs.appendChild(normal);
+  const alert=el('linearGradient',{id:'canalAlert',x1:0,y1:0,x2:0,y2:1});alert.appendChild(el('stop',{offset:'0%','stop-color':'#D64550'}));alert.appendChild(el('stop',{offset:'100%','stop-color':'#F4A6AD'}));defs.appendChild(alert);
+  const cp=el('clipPath',{id:'canalClip'});cp.appendChild(el('rect',{x:pl,y:pt-4,width:W-pl-pr,height:H-pt-pb+4}));defs.appendChild(cp);
+  svg.appendChild(defs);
+  const yt=el('text',{x:pl,y:13,'font-family':'Manrope','font-size':9.5,fill:'#667085','font-weight':700});
+  yt.textContent='Incidencia /100k'; svg.appendChild(yt);
+  for(let i=0;i<=4;i++){const yv=ymax*i/4,y=Y(yv);
+    svg.appendChild(el('line',{x1:pl,y1:y,x2:W-pr,y2:y,stroke:'#EEF1F5','stroke-dasharray':i===0?'0':'2 3'}));
+    const t=el('text',{x:pl-10,y:y+4,'text-anchor':'end','font-family':'Manrope','font-size':11,fill:'#667085'});t.textContent=fmtY(yv,ymax);svg.appendChild(t);}
+  const g=el('g',{'clip-path':'url(#canalClip)'});svg.appendChild(g);
+  const bw=Math.max(4,(W-pl-pr)/52-2.4);
+  s.forEach((d,index)=>{const y=Y(d.t),bar=el('rect',{x:X(d.se)-bw/2,y,width:bw,height:Math.max(1,H-pb-y),rx:1.6,fill:d.b?'#B84C59':'#6682A9',class:'data-bar',style:`--delay:${index*22}ms`});g.appendChild(bar);});
+  const limPath=el('path',{d:'M'+s.map(d=>X(d.se)+','+Y(d.lim)).join(' L'),fill:'none',stroke:'#C58B3A','stroke-width':2.3,'stroke-linejoin':'round','stroke-linecap':'round',class:'data-line'});g.appendChild(limPath);
+  [[1,'Ene'],[9,'Mar'],[18,'May'],[27,'Jul'],[35,'Sep'],[44,'Nov']].forEach(([se,m])=>{
+    const t=el('text',{x:X(se),y:H-14,'text-anchor':'middle','font-family':'Manrope','font-size':11,fill:'#667085'});t.textContent=m;svg.appendChild(t);});
+  const xt=el('text',{x:(pl+W-pr)/2,y:H-2,'text-anchor':'middle','font-family':'Manrope','font-size':10.5,fill:'#98A2B3','font-weight':600});
+  xt.textContent='Semana epidemiológica'; svg.appendChild(xt);
+  const vline=el('line',{x1:0,y1:pt,x2:0,y2:H-pb,stroke:'#2647A5','stroke-width':1,'stroke-dasharray':'3 3',opacity:0});
+  const vdot=el('circle',{r:5,fill:'#2647A5',stroke:'#fff','stroke-width':2,opacity:0});
+  const vdotLim=el('circle',{r:4,fill:'#E0922E',stroke:'#fff','stroke-width':1.6,opacity:0});
+  svg.appendChild(vline); svg.appendChild(vdotLim); svg.appendChild(vdot);
+  const hit=el('rect',{x:pl,y:pt,width:W-pl-pr,height:H-pt-pb,fill:'transparent',style:'cursor:crosshair'});
+  svg.appendChild(hit);
+  const tip=document.getElementById('canal-tip');
+  function moverTip(mx, my){
+    const rect=svg.getBoundingClientRect();
+    const sx=W/rect.width; const px=(mx-rect.left)*sx;
+    const frac=(px-pl)/(W-pl-pr); const seAprox=Math.round(1+frac*51);
+    let best=null, bd=1e9;
+    s.forEach(d=>{const dd=Math.abs(d.se-seAprox); if(dd<bd){bd=dd; best=d;}});
+    if(!best || Math.abs(X(best.se)-px)>22){ tip.style.opacity=0; vline.setAttribute('opacity',0); vdot.setAttribute('opacity',0); vdotLim.setAttribute('opacity',0); return;}
+    const bx=X(best.se), byT=Y(best.t), byL=Y(best.lim);
+    vline.setAttribute('x1',bx);vline.setAttribute('x2',bx);vline.setAttribute('opacity',.55);
+    vdot.setAttribute('cx',bx);vdot.setAttribute('cy',byT);vdot.setAttribute('opacity',1);
+    vdotLim.setAttribute('cx',bx);vdotLim.setAttribute('cy',byL);vdotLim.setAttribute('opacity',1);
+    tip.style.opacity=1;
+    const estado = best.t>=best.lim ? '<span style="color:#FF8686;font-weight:700">BROTE</span>' : '<span style="color:#9FEDC5">Dentro del canal</span>';
+    tip.innerHTML=`<b>SE ${String(best.se).padStart(2,'0')} · ${mesDeSE(best.se)}</b>
+      <div class="vb"><i style="background:${best.b?'#D64550':'#5E7DDA'}"></i>Incidencia ${best.t.toFixed(2)} <em>/100k</em></div>
+      <div class="vb"><i style="background:#E0922E"></i>Umbral ${best.lim.toFixed(2)} <em>/100k</em></div>
+      <div style="margin-top:4px">${estado}</div>`;
+    const wrap=svg.parentNode.getBoundingClientRect();
+    const px2=(bx/W)*wrap.width;
+    const py2=(byT/H)*wrap.height;
+    posTip(tip, svg.parentNode, px2, py2);
+  }
+  hit.addEventListener('mousemove',e=>moverTip(e.clientX, e.clientY));
+  hit.addEventListener('mouseleave',()=>{tip.style.opacity=0;vline.setAttribute('opacity',0);vdot.setAttribute('opacity',0);vdotLim.setAttribute('opacity',0);});
+  hit.addEventListener('click',()=>{ if(CANAL_CTX.prov) abrirDrawer(CANAL_CTX.prov, CANAL_CTX.dis); });
+  replayDataMotion(svg);
+}
+function resumenCanal(serie){
+  if(!serie||!serie.length) return null;
+  const brotes=serie.filter(r=>r[3]).length;
+  const pico=serie.reduce((a,b)=>b[1]>a[1]?b:a,serie[0]);
+  const prom=serie.reduce((a,b)=>a+b[1],0)/serie.length;
+  const promLim=serie.reduce((a,b)=>a+b[2],0)/serie.length;
+  // mes modal de brotes
+  const mcount={};
+  serie.filter(r=>r[3]).forEach(r=>{const m=mesDeSE(r[0]); mcount[m]=(mcount[m]||0)+1;});
+  const mesTop=Object.entries(mcount).sort((a,b)=>b[1]-a[1])[0];
+  return {brotes, pico:{se:pico[0],v:pico[1]}, prom, promLim, mesTop:mesTop?mesTop[0]:'—'};
+}
+function renderCanalSide(serie, prov, dis, anio){
+  const side=document.getElementById('canal-side');
+  const r=resumenCanal(serie);
+  const disLabel = dis==='dengue'?'Dengue':'Leptospirosis';
+  if(!r){ side.innerHTML=`<div class="canal-explain"><b>Sin datos</b> para ${cap(prov)} en ${anio}.</div>`; return; }
+  side.innerHTML=`
+    <div class="canal-explain"><b>¿Qué estás viendo?</b>
+      <ul>
+        <li><b>Columnas:</b> incidencia real reportada cada semana.</li>
+        <li><b>Rojo:</b> semanas que superaron el umbral y se declararon brote.</li>
+        <li><b>Línea naranja:</b> límite esperado según el histórico provincial.</li>
+      </ul>
+    </div>
+    <div class="canal-sum"><div class="k">Resumen ${anio} · ${disLabel}</div>
+      <div class="v">${r.brotes}<span style="font-size:12px;color:var(--muted);font-weight:500"> semanas en brote</span></div>
+      <div class="s">${cap(prov)} · total de alertas en el año</div>
+    </div>
+    <div class="canal-sum"><div class="k">Pico máximo del año</div>
+      <div class="v">${r.pico.v.toFixed(2)} <span style="font-size:12px;font-weight:500;color:var(--muted)">/100k</span></div>
+      <div class="s">Semana ${String(r.pico.se).padStart(2,'0')} · ${mesDeSE(r.pico.se)}</div>
+    </div>
+    <div class="canal-sum"><div class="k">Época con más alertas</div>
+      <div class="v">${r.mesTop}</div>
+      <div class="s">Mes con más semanas sobre el umbral</div>
+    </div>`;
+}
+function renderCanal(){
+  const sel=document.getElementById('sel-prov'); const data=CANAL[DIS];
+  const anios=data.anios||[data.anio]; CANAL_CTX.dis=DIS;
+  // selector de año
+  const yearSeg=document.getElementById('canal-year');
+  if(!CANAL_CTX.anio || !anios.includes(CANAL_CTX.anio)) CANAL_CTX.anio=anios[anios.length-1];
+  yearSeg.innerHTML=anios.map(a=>`<button data-y="${a}" class="${a===CANAL_CTX.anio?'on':''}">${a}</button>`).join('');
+  yearSeg.querySelectorAll('button').forEach(b=>b.onclick=()=>{CANAL_CTX.anio=parseInt(b.dataset.y,10); renderCanal();});
+  const dataAnio = (data.por_anio && data.por_anio[String(CANAL_CTX.anio)]) || data.prov;
+  const provs=Object.keys(dataAnio).sort();
+  // Por defecto: provincia con mayor pico de incidencia en el año activo
+  // (si no, el gráfico abre en Azuay con valores 0 y da mala primera impresión).
+  const pico=p=>Math.max(0,...(dataAnio[p]||[]).map(x=>x[1]||0));
+  const provDefault=provs.slice().sort((a,b)=>pico(b)-pico(a))[0]||provs[0];
+  const cur=sel.value&&provs.map(cap).includes(sel.value)?sel.value:cap(provDefault);
+  sel.innerHTML=provs.map(p=>`<option ${cap(p)===cur?'selected':''}>${cap(p)}</option>`).join('');
+  document.getElementById('canal-badge').textContent=(DIS==='dengue'?'Dengue':'Leptospirosis')+' · '+CANAL_CTX.anio;
+  const key=provs.find(p=>cap(p)===cur)||provDefault;
+  buildChart(document.getElementById('chart'), dataAnio[key], key);
+  renderCanalSide(dataAnio[key], key, DIS, CANAL_CTX.anio);
+}
+document.getElementById('sel-prov').addEventListener('change',e=>{
+  const data=CANAL[DIS];
+  const dataAnio = (data.por_anio && data.por_anio[String(CANAL_CTX.anio)]) || data.prov;
+  const key=Object.keys(dataAnio).find(p=>cap(p)===e.target.value)||e.target.value;
+  buildChart(document.getElementById('chart'),dataAnio[key],key);
+  renderCanalSide(dataAnio[key], key, DIS, CANAL_CTX.anio);
+});
+
+/* Curva Catmull-Rom convertida a Bezier: fluida, pero pasa por cada dato real. */
+function curvaSuave(points){
+  if(points.length<2)return points.length?`M${points[0][0]},${points[0][1]}`:'';
+  let d=`M${points[0][0]},${points[0][1]}`;
+  for(let i=0;i<points.length-1;i++){
+    const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+/* ---------- CLIMA vs CASOS (bandas temporales sincronizadas) ---------- */
+function buildCasLlu(svg,serie){
+  svg.innerHTML='';
+  if(!serie||!serie.length){const t=el('text',{x:280,y:150,'text-anchor':'middle',fill:'#8B9A96','font-family':'Manrope','font-size':13});t.textContent='Sin datos para esta provincia';svg.appendChild(t);return;}
+  const W=720,H=340,pl=52,pr=18,pt=24,pb=34,split=150,gap=48;
+  const s=serie.map(r=>({se:r[0],t:r[1],ll:r[2]}));
+  const tmax=1.18*Math.max(0.5,...s.map(d=>d.t)),lmax=1.18*Math.max(1,...s.map(d=>d.ll));
+  const X=se=>pl+(se-1)/51*(W-pl-pr);
+  const rainTop=pt+12,rainBottom=split-gap/2,caseTop=split+gap/2,caseBottom=H-pb;
+  const YL=v=>rainBottom-(Math.min(v,lmax)/lmax)*(rainBottom-rainTop);
+  const YT=v=>caseBottom-(Math.min(v,tmax)/tmax)*(caseBottom-caseTop);
+  // --- correlación y mejor rezago (se calcula antes para poder usarlo en el tooltip)
+  const corr=(a,b)=>{const n=Math.min(a.length,b.length);if(n<3)return 0;const ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;
+    let num=0,da=0,db=0;for(let i=0;i<n;i++){const xa=a[i]-ma,xb=b[i]-mb;num+=xa*xb;da+=xa*xa;db+=xb*xb;}return da&&db?num/Math.sqrt(da*db):0;};
+  const lags=[2,3,4,5,6].map(L=>({lag:L,r:corr(s.slice(0,-L).map(d=>d.ll),s.slice(L).map(d=>d.t))})).sort((a,b)=>b.r-a.r);
+  const bestLag=lags[0],rainPeak=s.reduce((a,b)=>b.ll>a.ll?b:a,s[0]),casePeak=s.reduce((a,b)=>b.t>a.t?b:a,s[0]);
+  const defs=el('defs',{});
+  const g1=el('linearGradient',{id:'caseBand',x1:0,y1:0,x2:0,y2:1});g1.appendChild(el('stop',{offset:'0%','stop-color':'#188569','stop-opacity':.32}));g1.appendChild(el('stop',{offset:'100%','stop-color':'#188569','stop-opacity':.03}));defs.appendChild(g1);
+  const g2=el('linearGradient',{id:'rainBand',x1:0,y1:0,x2:0,y2:1});g2.appendChild(el('stop',{offset:'0%','stop-color':'#4E80D6','stop-opacity':.95}));g2.appendChild(el('stop',{offset:'100%','stop-color':'#AFC8EE','stop-opacity':.65}));defs.appendChild(g2);
+  svg.appendChild(defs);
+  const rainLabel=el('text',{x:pl,y:14,'font-family':'Manrope','font-size':10,fill:'#3F6FAF','font-weight':700});rainLabel.textContent='LLUVIA SEMANAL (mm)';svg.appendChild(rainLabel);
+  const caseLabel=el('text',{x:pl,y:caseTop-5,'font-family':'Manrope','font-size':10,fill:'#176C5A','font-weight':700});caseLabel.textContent='INCIDENCIA OBSERVADA (/100k)';svg.appendChild(caseLabel);
+  const lag=el('text',{x:W-pr,y:caseTop-5,'text-anchor':'end','font-family':'Manrope','font-size':8.5,fill:'#7A8699','font-weight':600});lag.textContent=`Comparar lluvia vs. casos ${bestLag.lag} semanas después · correlación ${bestLag.r.toFixed(2)}`;svg.appendChild(lag);
+  [0,.5,1].forEach(fr=>{const yr=rainBottom-fr*(rainBottom-rainTop),yc=caseBottom-fr*(caseBottom-caseTop);
+    svg.appendChild(el('line',{x1:pl,y1:yr,x2:W-pr,y2:yr,stroke:'#E9EDF3','stroke-dasharray':fr?'2 3':'0'}));
+    svg.appendChild(el('line',{x1:pl,y1:yc,x2:W-pr,y2:yc,stroke:'#E9EDF3','stroke-dasharray':fr?'2 3':'0'}));
+    const tr=el('text',{x:pl-8,y:yr+3,'text-anchor':'end','font-family':'Manrope','font-size':8.5,fill:'#7C8CA5'});tr.textContent=Math.round(lmax*fr);svg.appendChild(tr);
+    const tc=el('text',{x:pl-8,y:yc+3,'text-anchor':'end','font-family':'Manrope','font-size':8.5,fill:'#588B7D'});tc.textContent=fmtY(tmax*fr,tmax);svg.appendChild(tc);});
+  const bw=Math.max(2.5,(W-pl-pr)/52-1.2);
+  s.forEach((d,index)=>{const y=YL(d.ll);svg.appendChild(el('rect',{x:X(d.se)-bw/2,y,width:bw,height:Math.max(1,rainBottom-y),rx:1.2,fill:'#5A86D9',class:'data-bar',style:`--delay:${index*20}ms`}));});
+  // divisor neutral entre banda de lluvia y banda de incidencia
+  const divY=(rainBottom+caseTop)/2;
+  svg.appendChild(el('line',{x1:pl,y1:divY,x2:W-pr,y2:divY,stroke:'#E4E7EC','stroke-width':1}));
+  const casePoints=s.map(d=>[X(d.se),YT(d.t)]);
+  const exactPath='M'+casePoints.map(p=>p[0]+','+p[1]).join(' L');
+  // área suave bajo la línea para dar cuerpo a la banda de incidencia
+  const caseArea='M'+casePoints[0][0]+','+caseBottom+' L'+casePoints.map(p=>p[0]+','+p[1]).join(' L')+' L'+casePoints[casePoints.length-1][0]+','+caseBottom+' Z';
+  svg.appendChild(el('path',{d:caseArea,fill:'url(#caseBand)'}));
+  svg.appendChild(el('path',{d:exactPath,fill:'none',stroke:'#176C5A','stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round',class:'data-line'}));
+  // último punto destacado (y solo ese — línea limpia, sin marcadores intermedios)
+  const last=s[s.length-1];
+  svg.appendChild(el('circle',{cx:X(last.se),cy:YT(last.t),r:4.1,fill:'#176C5A',stroke:'#fff','stroke-width':2,class:'data-dot',style:'--delay:650ms'}));
+  [[1,'Ene'],[9,'Mar'],[18,'May'],[27,'Jul'],[35,'Sep'],[44,'Nov']].forEach(([se,m])=>{
+    const t=el('text',{x:X(se),y:H-14,'text-anchor':'middle','font-family':'Manrope','font-size':11,fill:'#667085'});t.textContent=m;svg.appendChild(t);});
+  const xt=el('text',{x:(pl+W-pr)/2,y:H-2,'text-anchor':'middle','font-family':'Manrope','font-size':10.5,fill:'#98A2B3','font-weight':600});
+  xt.textContent='Semana epidemiológica'; svg.appendChild(xt);
+  // --- hover: línea vertical que sincroniza las dos bandas + marcadores en cada banda + futuro
+  const vline=el('line',{x1:0,x2:0,y1:pt,y2:H-pb,stroke:'#172033','stroke-width':1,'stroke-dasharray':'3 4',opacity:0,'pointer-events':'none'});svg.appendChild(vline);
+  const rainMark=el('circle',{r:4.2,fill:'#3F6FAF',stroke:'#fff','stroke-width':1.6,opacity:0,'pointer-events':'none'});svg.appendChild(rainMark);
+  const caseMark=el('circle',{r:4.2,fill:'#176C5A',stroke:'#fff','stroke-width':1.6,opacity:0,'pointer-events':'none'});svg.appendChild(caseMark);
+  // marcador "futuro" (N + bestLag) en la banda de incidencia
+  const futureMark=el('circle',{r:4.8,fill:'none',stroke:'#D64550','stroke-width':2,opacity:0,'pointer-events':'none'});svg.appendChild(futureMark);
+  const futureLine=el('line',{stroke:'#D64550','stroke-width':1,'stroke-dasharray':'2 3',opacity:0,'pointer-events':'none'});svg.appendChild(futureLine);
+  const hit=el('rect',{x:pl,y:pt,width:W-pl-pr,height:H-pt-pb,fill:'transparent',style:'cursor:crosshair'});svg.appendChild(hit);
+  const tip=document.getElementById('climate-tip');
+  hit.addEventListener('mousemove',e=>{
+    const rect=svg.getBoundingClientRect(),px=(e.clientX-rect.left)*(W/rect.width),se=Math.max(1,Math.min(52,Math.round(1+(px-pl)/(W-pl-pr)*51)));
+    const best=s.reduce((a,b)=>Math.abs(b.se-se)<Math.abs(a.se-se)?b:a,s[0]);
+    const future=s.find(d=>d.se===best.se+bestLag.lag);
+    const bx=X(best.se);
+    // sincroniza línea vertical y marcadores
+    vline.setAttribute('x1',bx);vline.setAttribute('x2',bx);vline.setAttribute('opacity',.55);
+    rainMark.setAttribute('cx',bx);rainMark.setAttribute('cy',YL(best.ll));rainMark.setAttribute('opacity',1);
+    caseMark.setAttribute('cx',bx);caseMark.setAttribute('cy',YT(best.t));caseMark.setAttribute('opacity',1);
+    if(future){
+      const fx=X(future.se);
+      futureMark.setAttribute('cx',fx);futureMark.setAttribute('cy',YT(future.t));futureMark.setAttribute('opacity',.9);
+      futureLine.setAttribute('x1',bx);futureLine.setAttribute('y1',(rainBottom+caseTop)/2);
+      futureLine.setAttribute('x2',fx);futureLine.setAttribute('y2',YT(future.t));
+      futureLine.setAttribute('opacity',.6);
+    } else {
+      futureMark.setAttribute('opacity',0);futureLine.setAttribute('opacity',0);
+    }
+    // tooltip narrativo: cuenta la historia lluvia → casos N semanas después
+    tip.style.opacity=1;
+    const futureBlock = future
+      ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);color:#FFB8BE;font-size:10.5px;font-weight:700;letter-spacing:.02em">↓ ${bestLag.lag} SEMANAS DESPUÉS</div>
+         <div class="vb"><i style="background:#D64550"></i>Incidencia · ${future.t.toFixed(2)} <em>/100k</em></div>
+         <div style="color:#C8D4ED;font-size:10.5px;margin-top:2px">SE ${String(future.se).padStart(2,'0')} · ${mesDeSE(future.se)}</div>`
+      : `<div style="margin-top:6px;color:#8A99B4;font-size:10.5px;font-style:italic">Sin dato futuro (fin de año)</div>`;
+    tip.innerHTML=`<b>SEMANA ${String(best.se).padStart(2,'0')} · ${mesDeSE(best.se)}</b>
+      <div class="vb"><i style="background:#5A86D9"></i>Lluvia · ${Math.round(best.ll)} <em>mm</em></div>
+      <div class="vb"><i style="background:#176C5A"></i>Incidencia · ${best.t.toFixed(2)} <em>/100k</em></div>
+      ${futureBlock}`;
+    const wrap=svg.parentNode;
+    const wrapRect=wrap.getBoundingClientRect();
+    const anchorX=(bx/W)*wrapRect.width;
+    const anchorY=(YT(best.t)/H)*wrapRect.height;
+    posTip(tip, wrap, anchorX, anchorY);
+  });
+  hit.addEventListener('mouseleave',()=>{
+    tip.style.opacity=0;
+    vline.setAttribute('opacity',0);
+    rainMark.setAttribute('opacity',0);caseMark.setAttribute('opacity',0);
+    futureMark.setAttribute('opacity',0);futureLine.setAttribute('opacity',0);
+  });
+  document.getElementById('climate-insight').innerHTML=`<div class="ci"><span>Rezago más alineado</span><b>+${bestLag.lag} semanas</b><small>correlación ${bestLag.r.toFixed(2)} · no implica causalidad</small></div>
+    <div class="ci"><span>Pico de lluvia</span><b>${Math.round(rainPeak.ll)} mm</b><small>SE ${String(rainPeak.se).padStart(2,'0')} · ${mesDeSE(rainPeak.se)}</small></div>
+    <div class="ci"><span>Pico de incidencia</span><b>${casePeak.t.toFixed(2)} /100k</b><small>SE ${String(casePeak.se).padStart(2,'0')} · ${mesDeSE(casePeak.se)}</small></div>`;
+  replayDataMotion(svg);
+}
+function renderCasLlu(){
+  const sel=document.getElementById('sel-cl');const data=CASLLU[DIS];
+  const provs=Object.keys(data.prov).sort();
+  // Por defecto: provincia con mayor pico de tasa en el año mostrado
+  // (coherente con el canal; evita abrir con una provincia sin casos).
+  const pico=p=>Math.max(0,...(data.prov[p]||[]).map(x=>x[1]||0));
+  const provDefault=provs.slice().sort((a,b)=>pico(b)-pico(a))[0]||provs[0];
+  const cur=sel.value&&provs.map(cap).includes(sel.value)?sel.value:cap(provDefault);
+  sel.innerHTML=provs.map(p=>`<option ${cap(p)===cur?'selected':''}>${cap(p)}</option>`).join('');
+  document.getElementById('cl-badge').textContent=(DIS==='dengue'?'Dengue':'Leptospirosis')+' · '+data.anio;
+  const key=provs.find(p=>cap(p)===cur)||provDefault;
+  buildCasLlu(document.getElementById('chart2'),data.prov[key]);
+}
+document.getElementById('sel-cl').addEventListener('change',e=>{
+  const data=CASLLU[DIS];const key=Object.keys(data.prov).find(p=>cap(p)===e.target.value)||e.target.value;
+  buildCasLlu(document.getElementById('chart2'),data.prov[key]);});
+
+/* Un solo estado territorial: el mapa actualiza ambos paneles antes de abrir la ficha. */
+function sincronizarProvincia(prov){
+  const canalData=CANAL[DIS],anios=canalData.anios||[canalData.anio];
+  if(!CANAL_CTX.anio||!anios.includes(CANAL_CTX.anio))CANAL_CTX.anio=anios[anios.length-1];
+  const dataAnio=(canalData.por_anio&&canalData.por_anio[String(CANAL_CTX.anio)])||canalData.prov;
+  const canalKey=Object.keys(dataAnio).find(p=>p===prov||cap(p)===cap(prov));
+  if(canalKey){
+    const sel=document.getElementById('sel-prov');sel.value=cap(canalKey);
+    buildChart(document.getElementById('chart'),dataAnio[canalKey],canalKey);
+    renderCanalSide(dataAnio[canalKey],canalKey,DIS,CANAL_CTX.anio);
+  }
+  const climaData=CASLLU[DIS],climaKey=Object.keys(climaData.prov).find(p=>p===prov||cap(p)===cap(prov));
+  if(climaKey){
+    document.getElementById('sel-cl').value=cap(climaKey);
+    buildCasLlu(document.getElementById('chart2'),climaData.prov[climaKey]);
+  }
+}
+
+/* ---------- MODELO ---------- */
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  const[x0,y0]=p(a0),[x1,y1]=p(a1);const laf=(a1-a0)>Math.PI?1:0;
+  return`M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${laf} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;}
+function renderModel(){
+  const m=MODELO[DIS];
+  const wrap=document.querySelector('.gauge-wrap');
+  // banner
+  const b=document.getElementById('model-banner');
+  if(m.ok){
+    const txtOk=DIS==='dengue'
+      ?'<b>Sistema predictivo operativo.</b> Detecta brotes de dengue con 2 a 4 semanas de anticipación. Validado en 2025 y 2026, periodos no utilizados durante el entrenamiento.'
+      :'<b>Sistema predictivo moderado.</b> Detecta brotes de leptospirosis con 2 a 4 semanas de anticipación. AUC 0.60: señal real pero limitada por la baja frecuencia de la enfermedad; el canal endémico la complementa como vigilancia.';
+    b.innerHTML=`<div class="banner ok"><div class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4l2.3-5 3.2 9 2.5-6 1.7 2H21"/></svg></div><div>${txtOk}</div></div>`;
+  }
+  else b.innerHTML=`<div class="banner warn"><div class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11Z"/><path d="M9 15c.4 1.2 1.4 2 2.7 2"/></svg></div><div><b>Vigilancia epidemiológica.</b> La leptospirosis es de baja frecuencia en Ecuador y los registros tienen discontinuidades. Esta vista compara la incidencia semanal contra el umbral histórico provincial.</div></div>`;
+  // Modelo predictivo: gauge + métricas humanizadas. Vigilancia: indicador simple.
+  if(m.ok){
+    if(wrap) wrap.style.display='';
+    const g=document.getElementById('gauge');g.innerHTML='';
+    const cx=110,cy=120,r=86,A0=Math.PI,A1=2*Math.PI;
+    g.appendChild(el('path',{d:arc(cx,cy,r,A0,A1),fill:'none',stroke:'#EEF1F5','stroke-width':16,'stroke-linecap':'round'}));
+    const fr=Math.max(0,Math.min(1,(m.auc-0.5)/0.5));
+    const col=m.auc>=.7?'#2647A5':m.auc>=.6?'#E0922E':'#D64550';
+    if(fr>0.001)g.appendChild(el('path',{d:arc(cx,cy,r,A0,A0+fr*(A1-A0)),fill:'none',stroke:col,'stroke-width':16,'stroke-linecap':'round'}));
+    g.appendChild(el('text',{x:cx-r,y:cy+16,'font-family':'Manrope','font-size':10,fill:'#8B9A96'})).textContent='0.5';
+    g.appendChild(el('text',{x:cx+r,y:cy+16,'text-anchor':'end','font-family':'Manrope','font-size':10,fill:'#8B9A96'})).textContent='1.0';
+    document.getElementById('gauge-v').textContent=m.auc.toFixed(2);
+    document.getElementById('gauge-v').style.color=col;
+    document.querySelector('.gl').textContent='Capacidad de distinguir brote (AUC)';
+    document.getElementById('metrics').innerHTML=`
+      <div class="met"><div class="k">Sensibilidad · brotes detectados</div><div class="v">${pct(m.recall)}</div><div style="font-size:10px;color:var(--muted);margin-top:3px">De cada 10 brotes reales, el sistema atrapa ${Math.round(m.recall*10)}.</div></div>
+      <div class="met"><div class="k">Precisión · alertas confirmadas</div><div class="v">${pct(m.prec)}</div><div style="font-size:10px;color:var(--muted);margin-top:3px">Margen amplio de precaución clínica para salud pública.</div></div>`;
+  } else {
+    // Vigilancia: ocultamos el gauge y mostramos un panel operativo
+    if(wrap) wrap.style.display='none';
+  }
+  // panel derecho
+  const R=document.getElementById('model-right');
+  if(m.ok&&m.importances.length){
+    const mx=Math.max(...m.importances.map(i=>i[1]));
+    R.innerHTML=`<div class="model-right-head"><div><h3 style="margin:0 0 4px;font-size:15px">Qué impulsa la predicción</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin:0">Contribución de cada señal al riesgo semanal estimado por provincia.</p></div><span class="model-meta">Importancia relativa</span></div>
+      <div class="imp">${m.importances.map(i=>`<div class="ir"><span>${LBL[i[0]]||i[0]}</span>
+        <div class="b"><div class="bf" style="width:${(i[1]/mx*100).toFixed(0)}%"></div></div>
+        <span class="ir-value">${(i[1]*100).toFixed(0)}%</span></div>`).join('')}</div>`;
+  } else {
+    R.innerHTML=`<h3 style="margin:0 0 6px;font-size:15px">Mecanismo de vigilancia</h3>
+      <p style="font-size:12.5px;line-height:1.65;color:var(--muted);margin:0 0 14px">
+        Para enfermedades de baja frecuencia, la vigilancia por <b>canal endémico</b> es el estándar del MSP: compara la incidencia semanal de cada provincia contra su propio nivel histórico esperado. Cuando una semana supera el umbral, se activa la alerta para intervención territorial.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="met"><div class="k">Fuente de la señal</div><div style="font:600 13px Manrope;margin-top:4px;color:var(--ink)">Canal endémico<br>(media + 2 σ)</div></div>
+        <div class="met"><div class="k">Criterio de alerta</div><div style="font:600 13px Manrope;margin-top:4px;color:var(--ink)">Incidencia semanal<br>sobre el umbral</div></div>
+        <div class="met"><div class="k">Cobertura temporal</div><div style="font:600 13px Manrope;margin-top:4px;color:var(--ink)">2020 – 2026<br>semanal por provincia</div></div>
+        <div class="met"><div class="k">Nivel de confianza</div><div style="font:600 13px Manrope;margin-top:4px;color:var(--ink)">Observación directa<br>sin predicción anticipada</div></div>
+      </div>`;
+  }
+}
+const LBL={prov_idx:'Provincia',tasa_prom4:'Tendencia reciente',se:'Época del año',tasa_actual:'Casos actuales',
+  lluvia_acum8:'Lluvia acum. (8 sem)',tasa_lag1:'Casos (hace 1 sem)',tasa_lag2:'Casos (hace 2 sem)',
+  lluvia_actual:'Lluvia actual',temp_actual:'Temperatura',temp_prom4:'Temperatura (prom.)',hum_prom4:'Humedad reciente',hum_actual:'Humedad actual',agua_actual:'Agua estancada',
+  densidad_hab:'Densidad poblacional',lluvia_lag1:'Lluvia (hace 1 sem)',lluvia_lag2:'Lluvia (hace 2 sem)',lluvia_lag3:'Lluvia (hace 3 sem)',lluvia_lag4:'Lluvia (hace 4 sem)',
+  tasa_lag3:'Casos (hace 3 sem)',tasa_lag4:'Casos (hace 4 sem)'};
+function renderCmp(){
+  const d=MODELO.dengue,l=MODELO.leptospirosis;
+  document.getElementById('cmp').innerHTML=`
+    <div class="cmpc"><div class="nm"><span class="signal-mark"></span>Dengue <span class="tag g" style="margin-left:auto">Predicción anticipada</span></div>
+      <div class="au" style="color:#2647A5">${pct(d.recall)}</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5">Sensibilidad del sistema: detecta ${pct(d.recall)} de los brotes reales con 2 a 4 semanas de anticipación.</div></div>
+    <div class="cmpc"><div class="nm"><span class="signal-mark" style="border-color:#7A55D9;box-shadow:0 0 0 3px #F0EAFF"></span>Leptospirosis <span class="tag g" style="margin-left:auto">Predicción anticipada</span></div>
+      <div class="au" style="color:#2647A5">${pct(l.recall)}</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5">Modelo moderado (AUC ${l.auc.toFixed(2)}). Detecta ${pct(l.recall)} de los brotes reales con 2 a 4 semanas de anticipación.</div></div>`;
+}
+
+/* ---------- ENFERMEDADES ---------- */
+const EDU={dengue:{ic:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 7l10 10M17 7 7 17M4 12h16"/><circle cx="12" cy="12" r="3"/></svg>',col:'#E7F3EF',cl:'#0A5A49',nombre:'Dengue',sub:'Virus transmitido por mosquito',
+  secs:[['Qué es','Enfermedad viral transmitida por la picadura del mosquito <b>Aedes aegypti</b> infectado. En Ecuador circula todo el año y sube en la época lluviosa y calurosa.'],
+    ['Cómo se transmite','El mosquito se cría en <b>agua limpia estancada</b> (tanques, llantas, floreros). Pica de día. No se contagia de persona a persona.'],
+    ['Síntomas','Fiebre alta, dolor de cabeza y detrás de los ojos, dolor muscular y de articulaciones ("fiebre quebrantahuesos"), sarpullido. Signos de alarma: dolor abdominal, sangrados, vómito persistente.'],
+    ['Por qué el clima ayuda a predecir','Tras <b>lluvia + calor</b> el mosquito se reproduce más; unas 2 a 6 semanas después suben los casos. Esa demora es la que aprovecha el modelo.'],
+    ['Prevención','Eliminar agua estancada, tapar recipientes, usar repelente y mallas. La vigilancia temprana permite fumigar y actuar antes del pico.']]},
+  leptospirosis:{ic:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11Z"/><path d="M9 15c.4 1.2 1.4 2 2.7 2"/></svg>',col:'#FEF3E7',cl:'#9A3412',nombre:'Leptospirosis',sub:'Bacteria ligada al agua de inundación',
+  secs:[['Qué es','Enfermedad bacteriana (<b>Leptospira</b>) que afecta a personas y animales. Es poco frecuente pero se dispara tras inundaciones.'],
+    ['Cómo se transmite','Por contacto con <b>agua o barro contaminados</b> con orina de animales infectados (ratas, ganado). La bacteria entra por heridas o mucosas. Por eso las inundaciones son el gran factor de riesgo.'],
+    ['Síntomas','Fiebre, dolor muscular intenso (sobre todo en pantorrillas), dolor de cabeza, ojos rojos. En casos graves (enfermedad de Weil): ictericia y fallo renal.'],
+    ['Cómo se predice','El sistema aplica Random Forest sobre lluvia acumulada (CHIRPS), agua estancada (Sentinel-1), densidad poblacional y rezagos de casos para estimar la probabilidad de brote 2 a 4 semanas antes. Capacidad moderada (AUC 0.60) por la baja frecuencia de la enfermedad; se complementa con el canal endémico del MSP como vigilancia observada.'],
+    ['Prevención','Evitar el agua de inundación, usar botas y guantes, controlar roedores y cubrir heridas. Vital para quienes limpian tras una inundación.']]}};
+function renderEdu(){
+  document.getElementById('edu').innerHTML=Object.values(EDU).map(d=>`
+    <div class="card disease"><div class="dhead"><div class="ic" style="background:${d.col};color:${d.cl}">${d.ic}</div>
+      <div><h3>${d.nombre}</h3><div class="sub">${d.sub}</div></div></div>
+    ${d.secs.map((s,i)=>`<div class="acc${i===0?' open':''}"><button onclick="this.parentNode.classList.toggle('open')">${s[0]}<span class="ar">&#9662;</span></button><div class="body">${s[1]}</div></div>`).join('')}
+    </div>`).join('');
+}
+
+/* ---------- REPORTES ---------- */
+function rankingActual(){return Object.entries(RISK[DIS]).sort((a,b)=>b[1]-a[1]);}
+function nivel(v){const a=CFG[DIS].alert;return v>=.66?'Alto':v>=a?'Medio':'Bajo';}
+document.getElementById('btn-pdf').onclick=()=>{
+  const r=rankingActual();
+  const dis=DIS==='dengue'?'Dengue':'Leptospirosis';
+  const m=MODELO[DIS];
+  const se=(DETALLE&&DETALLE.se)||46, anio=(DETALLE&&DETALLE.anio)||2026;
+  // Conteos por nivel
+  const nAlto=r.filter(x=>x[1]>=.66).length;
+  const nMedio=r.filter(x=>x[1]>=.33&&x[1]<.66).length;
+  const nBajo=r.filter(x=>x[1]<.33).length;
+  const top=r.slice(0,10);
+  const maxTop=top.length?Math.max(...top.map(x=>x[1])):1;
+  const color=v=>v>=.66?'#D64550':v>=.33?'#E0922E':'#1C9A6E';
+  // Encabezado ejecutivo
+  const estadoTxt = m.ok
+    ? `El sistema de alerta temprana opera en modo <b>predicción anticipada</b>. La validación temporal 2025–2026 confirma una sensibilidad de <b>${pct(m.recall)}</b> sobre brotes reales en una ventana de 2 a 4 semanas. ${nAlto} provincia${nAlto===1?'':'s'} ${nAlto===1?'está':'están'} en riesgo <b>alto</b> y ${nMedio} en riesgo medio.`
+    : `El sistema opera en modo <b>vigilancia por canal endémico</b> debido a la baja frecuencia de registros de leptospirosis en Ecuador. ${nAlto+nMedio} provincia${(nAlto+nMedio)===1?'':'s'} ${(nAlto+nMedio)===1?'presenta':'presentan'} incidencia por encima del umbral histórico esta semana.`;
+  // Barras SVG del ranking top 10
+  const BW=640, BH=28, BARW=460;
+  const barsSvg = top.map((x,i)=>{
+    const w=Math.max(6, (x[1]/maxTop)*BARW);
+    return `<g transform="translate(0,${i*BH})">
+      <text x="24" y="18" font-family="Arial,sans-serif" font-size="10" fill="#67748A" text-anchor="end">${String(i+1).padStart(2,'0')}</text>
+      <text x="36" y="18" font-family="Arial,sans-serif" font-size="12" fill="#172033" font-weight="600">${cap(x[0]).slice(0,22)}</text>
+      <rect x="160" y="10" width="${BARW}" height="10" rx="2" fill="#EEF1F5"/>
+      <rect x="160" y="10" width="${w}" height="10" rx="2" fill="${color(x[1])}"/>
+      <text x="${160+w+8}" y="19" font-family="Arial,sans-serif" font-size="11" fill="#172033" font-weight="700">${pct(x[1])}</text>
+    </g>`;
+  }).join('');
+  const rankingSvg = `<svg viewBox="0 0 ${BW} ${top.length*BH+10}" width="100%" height="${top.length*BH+10}" xmlns="http://www.w3.org/2000/svg">${barsSvg}</svg>`;
+  // Mini-dona de distribución
+  const total=r.length, aA=nAlto/total*2*Math.PI, aM=nMedio/total*2*Math.PI;
+  function donut(){
+    const cx=60,cy=60,R=48,sw=18;
+    let a0=-Math.PI/2;
+    const seg=(a,color)=>{
+      const a1=a0+a; const x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0);
+      const x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+      const laf=a>Math.PI?1:0;
+      const s=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${laf} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;
+      a0=a1; return s;
+    };
+    return `<svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+      ${aA>0?seg(aA,'#D64550'):''}${aM>0?seg(aM,'#E0922E'):''}${(nBajo>0)?seg(nBajo/total*2*Math.PI,'#1C9A6E'):''}
+      <text x="60" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#172033">${total}</text>
+      <text x="60" y="72" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#67748A">provincias</text>
+    </svg>`;
+  }
+  const w=window.open('','_blank');
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Reporte ${dis} · SE ${se} · ${anio}</title>
+  <style>
+    @page{size:A4;margin:14mm 14mm 16mm 14mm}
+    body{font-family:Arial,sans-serif;color:#172033;margin:0;background:#fff;line-height:1.5;font-size:12px}
+    .report{max-width:760px;margin:0 auto}
+    .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2647A5;padding-bottom:12px;margin-bottom:16px}
+    .hdr h1{margin:0;font-size:22px;color:#172033;letter-spacing:-.3px}
+    .hdr .sub{color:#67748A;font-size:11.5px;margin-top:4px}
+    .hdr .brand{text-align:right;font-weight:700;color:#2647A5;font-size:14px}
+    .hdr .brand small{display:block;color:#67748A;font-weight:400;font-size:10px;margin-top:2px}
+    section{margin:20px 0;page-break-inside:avoid}
+    h2{font-size:13px;color:#2647A5;margin:0 0 8px;letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+    h3{font-size:14px;margin:0 0 6px;color:#172033}
+    .resumen{background:#F5F8FE;border-left:4px solid #2647A5;padding:14px 16px;border-radius:6px;font-size:12px;line-height:1.6}
+    .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+    .kpi .k{border:1px solid #E7EBF1;border-radius:8px;padding:11px 12px;background:#fff}
+    .kpi .k b{display:block;font-size:22px;color:#172033;letter-spacing:-.3px;margin-bottom:2px}
+    .kpi .k.alto b{color:#D64550}.kpi .k.med b{color:#E0922E}.kpi .k.ok b{color:#1C9A6E}.kpi .k.brd b{color:#2647A5}
+    .kpi .k span{font-size:9.5px;color:#67748A;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+    .estado{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center;background:#FAFBFC;border:1px solid #E7EBF1;border-radius:8px;padding:14px}
+    .estado .txt{font-size:11.5px;color:#172033;line-height:1.55}
+    .estado .txt b{color:#2647A5}
+    .legend{display:flex;gap:16px;font-size:10px;color:#67748A;margin-top:6px}
+    .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+    th,td{text-align:left;padding:9px 10px;vertical-align:middle}
+    th{color:#67748A;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:10px;background:#FAFBFC;border-bottom:1px solid #EEF1F5}
+    tbody tr:nth-child(even) td{background:#FAFBFC}
+    .pill{padding:3px 10px;border-radius:12px;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-decoration:none;display:inline-block;line-height:1.3}
+    .A{background:#FBE9E9;color:#C0392B}.M{background:#FBF0DC;color:#9A6400}.B{background:#E6F6EC;color:#17803B}
+    .foot{border-top:1px solid #EEF1F5;margin-top:24px;padding-top:12px;font-size:9.5px;color:#9AA6B6;line-height:1.6}
+    .no-print{text-align:right;margin:8px 0}
+    .no-print button{background:#2647A5;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:12px;cursor:pointer;font-weight:600}
+    @media print{.no-print{display:none}}
+  </style></head><body><div class="report">
+    <div class="no-print"><button onclick="window.print()">🖨 Imprimir / Guardar como PDF</button></div>
+    <header class="hdr">
+      <div>
+        <h1>Reporte ejecutivo de ${m.ok?'predicción':'vigilancia'} · ${dis}</h1>
+        <div class="sub">Semana epidemiológica ${se} · ${anio} · Ministerio de Salud Pública del Ecuador</div>
+      </div>
+      <div class="brand">VIGÍA<small>Inteligencia epidemiológica</small></div>
+    </header>
+
+    <section>
+      <h2>1. Resumen</h2>
+      <div class="resumen">${estadoTxt}</div>
+      <div class="kpi">
+        <div class="k brd"><b>${total}</b><span>Provincias evaluadas</span></div>
+        <div class="k alto"><b>${nAlto}</b><span>Riesgo alto</span></div>
+        <div class="k med"><b>${nMedio}</b><span>Riesgo medio</span></div>
+        <div class="k ok"><b>${nBajo}</b><span>Riesgo bajo</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Estado actual del sistema</h2>
+      <div class="estado">
+        ${donut()}
+        <div class="txt">
+          <b>Distribución territorial · SE ${se} / ${anio}</b><br>
+          De las ${total} provincias del Ecuador continental con evaluación activa, ${nAlto} ${nAlto===1?'está':'están'} en nivel <b>alto</b>, ${nMedio} en <b>medio</b> y ${nBajo} en <b>bajo</b>.
+          ${m.ok ? `Probabilidad máxima estimada: <b>${pct(r[0][1])}</b> (${cap(r[0][0])}).` : `Mayor incidencia frente al canal: <b>${pct(r[0][1])}</b> (${cap(r[0][0])}).`}
+          <div class="legend">
+            <span><i style="background:#D64550"></i>Alto (&gt;66%)</span>
+            <span><i style="background:#E0922E"></i>Medio (33–66%)</span>
+            <span><i style="background:#1C9A6E"></i>Bajo (&lt;33%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Prioridad de intervención · Top 10</h2>
+      ${rankingSvg}
+    </section>
+
+    <section>
+      <h2>4. Detalle por provincia</h2>
+      <table>
+        <tr><th>#</th><th>Provincia</th><th>${m.ok?'Probabilidad de brote':'Incidencia vs. canal'}</th><th>Nivel</th></tr>
+        ${r.map((x,i)=>`<tr><td>${i+1}</td><td>${cap(x[0])}</td><td>${pct(x[1])}</td><td><span class="pill ${nivel(x[1])[0]}">${nivel(x[1])}</span></td></tr>`).join('')}
+      </table>
+    </section>
+
+    <div class="foot">
+      <b>Fuentes:</b> Ministerio de Salud Pública del Ecuador (gacetas epidemiológicas ETV y Zoonóticas, extracción con pdfplumber; fecha de corte: diciembre 2026) · Instituto Nacional de Estadística y Censos — INEC (población; cartografía complementada con HDX) · Open-Meteo (clima histórico ERA5: temperatura y humedad) · UCSB CHIRPS vía Google Earth Engine (lluvia diaria desde 1981) · Copernicus Sentinel-1 vía Google Earth Engine (agua estancada por radar VH).<br>
+      <b>Modelo:</b> Random Forest entrenado en Apache Spark MLlib (2020–2024) y validado temporalmente en 2025–2026. Documento generado automáticamente por el dashboard Vigía.
+    </div>
+  </div></body></html>`);
+  w.document.close();};
+
+/* ---------- APP CIUDADANA ---------- */
+function renderApp(){
+  const top=Object.entries(RISK.dengue).sort((a,b)=>b[1]-a[1]);
+  const box=document.getElementById('app-alerts');
+  const msg=v=>v>=.66?'Riesgo alto de dengue. Elimina agua estancada y usa repelente esta semana.':
+    v>=.33?'Riesgo moderado. Revisa recipientes con agua y protege a los ninos.':'Riesgo bajo. Manten la prevencion habitual.';
+  const cls=v=>v>=.66?'hi':v>=.33?'':'lo';
+  const lv=v=>v>=.66?['Alto','#FBE9E9','#C0392B']:v>=.33?['Medio','#FBF0DC','#9A6400']:['Bajo','#E6F6EC','#17803B'];
+  box.innerHTML=top.slice(0,5).map((d,i)=>{const[t,bg,c]=lv(d[1]);
+    return `<div class="alert ${cls(d[1])}"><div class="ah"><span class="an">${cap(d[0])}</span>
+      <span class="lvl" style="background:${bg};color:${c}">${t}</span></div>
+      <div class="am">${msg(d[1])}</div><div class="at" style="margin-top:6px">${i===0?'Ahora':'Hace '+i+' h'} · Dengue</div></div>`;}).join('');
+}
+
+/* ---------- toggle + nav ---------- */
+function flash(ids){ids.forEach(id=>{const n=document.getElementById(id);if(!n)return;n.classList.remove('anim');void n.offsetWidth;n.classList.add('anim');});}
+function setDisease(d){DIS=d;document.querySelectorAll('#seg button').forEach(b=>{b.classList.toggle('on',b.dataset.d===d);b.classList.toggle('lep',d==='leptospirosis');});
+  renderPanorama();renderCanal();renderCasLlu();renderModel();
+  flash(['stats','map','rank','model-banner','model-right','chart','chart2']);}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setDisease(b.dataset.d));
+// scrollspy
+const links=[...document.querySelectorAll('#nav a')];
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+
+/* init */
+renderPanorama();renderCanal();renderCasLlu();renderModel();renderCmp();
+
+/* Movimiento informativo: una secuencia de lectura, no efectos decorativos. */
+function prepareMotion(scope){
+  scope.querySelectorAll('svg path').forEach(p=>{
+    const stroke=p.getAttribute('stroke'),fill=p.getAttribute('fill');
+    if(stroke&&stroke!=='none'&&fill==='none'&&p.getTotalLength){
+      const len=Math.ceil(p.getTotalLength()); if(len>20){p.classList.add('chart-stroke');p.style.setProperty('--path-length',len);}
+    }
+  });
+  scope.querySelectorAll('svg rect').forEach(r=>{if(Number(r.getAttribute('height'))>8&&Number(r.getAttribute('width'))<80)r.classList.add('chart-bar');});
+}
+function countMetrics(scope){
+  scope.querySelectorAll('.stat .v').forEach(node=>{
+    const raw=node.textContent.trim(),match=raw.match(/^(\d+(?:\.\d+)?)(.*)$/); if(!match)return;
+    const end=Number(match[1]),suffix=match[2],start=performance.now(),duration=650; node.classList.add('counting');
+    const tick=now=>{const t=Math.min(1,(now-start)/duration),v=end*(1-Math.pow(1-t,3));node.textContent=(Number.isInteger(end)?Math.round(v):v.toFixed(1))+suffix;if(t<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
+  });
+}
+document.querySelectorAll('main section').forEach(prepareMotion);
+requestAnimationFrame(()=>{document.getElementById('panorama').classList.add('motion-ready');countMetrics(document.getElementById('panorama'));});
+const motionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){prepareMotion(entry.target);entry.target.classList.add('motion-ready');motionObserver.unobserve(entry.target);}}),{rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('#canal,#climacasos,#modelo').forEach(s=>motionObserver.observe(s));
+
+/* ===== Conexión EN VIVO con Kafka → alertas-riesgo =====
+   El consumidor_alertas.py escribe dashboard/assets/alertas_live.json cada vez
+   que llega un lote del streaming. Aquí lo leemos cada 5s y actualizamos:
+   - el pill "en vivo" de la topbar con la última SE recibida,
+   - las probabilidades de la vista dengue (RISK.dengue) para que el mapa y
+     el ranking reflejen las alertas más recientes del flujo real.          */
+let LIVE_LAST_TS = null;
+async function tickLive(){
+  const pill = document.getElementById('live-pill');
+  const txt = document.getElementById('live-txt');
+  try{
+    const res = await fetch('assets/alertas_live.json?t=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error('sin archivo');
+    const data = await res.json();
+    const fresco = data && data.generado && (Date.now() - data.generado) < 60_000;
+    if(fresco){
+      pill.classList.add('on');
+      const [a,s] = data.semana || [null,null];
+      txt.textContent = `en vivo · SE ${String(s||'--').padStart(2,'0')} · ${a||'----'}`;
+      // actualizar probabilidades de dengue con lo que llega del streaming
+      let cambio = false;
+      for(const [prov, v] of Object.entries(data.provincias || {})){
+        if(v && typeof v.prob_brote === 'number'){
+          if(RISK.dengue[prov] !== v.prob_brote){
+            RISK.dengue[prov] = v.prob_brote; cambio = true;
+          }
+        }
+      }
+      if(cambio && DIS === 'dengue' && data.generado !== LIVE_LAST_TS){
+        LIVE_LAST_TS = data.generado;
+        renderPanorama();
+      }
+    } else {
+      pill.classList.remove('on'); txt.textContent = 'en espera · sin flujo';
+    }
+  } catch(_){
+    pill.classList.remove('on'); txt.textContent = 'en espera · sin flujo';
+  }
+}
+tickLive();
+setInterval(tickLive, 5000);
+</script>
+</body>
+</html>

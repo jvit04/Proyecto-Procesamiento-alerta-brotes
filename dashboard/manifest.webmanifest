@@ -1,0 +1,15 @@
+{
+  "name": "Vigía — Alertas de brotes",
+  "short_name": "Vigía",
+  "description": "Avisos sencillos de riesgo de dengue y leptospirosis por provincia en Ecuador.",
+  "start_url": "ciudadano.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14243B",
+  "theme_color": "#14243B",
+  "lang": "es",
+  "icons": [
+    { "src": "assets/vigia-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
