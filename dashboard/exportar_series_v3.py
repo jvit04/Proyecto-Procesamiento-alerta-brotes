@@ -7,7 +7,7 @@ import math
 import statistics
 from collections import defaultdict
 import unicodedata
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -48,7 +48,17 @@ def main():
     parser.add_argument('--origen', type=Path, default=BASE.parent/'data'/'candidato_v3')
     parser.add_argument('--destino', type=Path, default=BASE/'assets'/'series_v3.json')
     args = parser.parse_args()
-    clima = read(args.origen, 'clima_provincias_semanal.csv', ['lluvia_mm','dias'])
+    clima = read(args.origen, 'clima_provincias_semanal.csv', ['lluvia_mm','dias','temp_media','humedad'])
+    # Satellite monthly reference: previous calendar month, never current/future month.
+    agua = {}
+    ruta_agua = BASE.parent/'data'/'processed_v2'/'agua_estancada_ecuador.csv'
+    if ruta_agua.exists():
+        with ruta_agua.open(encoding='utf-8-sig', newline='') as f:
+            for r in csv.DictReader(f):
+                v = number(r.get('pct_agua'))
+                n = number(r.get('n_img'))
+                if v is not None and v <= 100 and n is not None and n > 0:
+                    agua[int(r['anio']),int(r['mes']),norm(r['provincia'])] = v
     out = {'schema_version': 3, 'fuente': 'data/candidato_v3', 'enfermedades': {}}
     for disease, inc, serie in [('dengue','incidencia_dengue_tasa.csv','serie_etiquetada.csv'), ('leptospirosis','incidencia_leptospirosis_tasa.csv','serie_etiquetada_leptospirosis.csv')]:
         tasas = read(args.origen, inc, ['tasa_nueva'])
@@ -66,11 +76,15 @@ def main():
         for y,w,p in sorted(set(tasas) | set(clima)):
             tasa = tasas.get((y,w,p), [None])[0]
             lim = limites.get((y,w,p), [None])[0]
-            lluvia, dias = clima.get((y,w,p), [None,None])
+            lluvia, dias, temp, humedad = clima.get((y,w,p), [None]*4)
+            fecha = date.fromisocalendar(y,w,1)
+            anterior = (fecha.replace(day=1) - timedelta(days=1))
+            agua_ref = agua.get((anterior.year,anterior.month,p))
+            if humedad is not None and humedad > 100: humedad = None
             # No presentar acumulados de semanas incompletas como totales semanales.
             if dias != 7:
                 lluvia = None
-            years.setdefault(str(y),{}).setdefault(p,[]).append([w,tasa,lim,lluvia])
+            years.setdefault(str(y),{}).setdefault(p,[]).append([w,tasa,lim,lluvia,temp,humedad,agua_ref])
         out['enfermedades'][disease] = years
         print(f'{disease}: {len(years)} años; {sum(len(v) for a in years.values() for v in a.values())} filas de series')
     args.destino.parent.mkdir(parents=True, exist_ok=True)
