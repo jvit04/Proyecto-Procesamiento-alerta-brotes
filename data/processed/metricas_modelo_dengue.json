@@ -1,0 +1,76 @@
+{
+  "enfermedad": "dengue",
+  "ok": true,
+  "ganador": "RandomForest",
+  "umbral": 0.3,
+  "train": "2020-2023",
+  "validacion": "2024",
+  "prueba": "2025-2026",
+  "auc": 0.811,
+  "recall": 0.897,
+  "prec": 0.489,
+  "f1": 0.633,
+  "tp": 487,
+  "fn": 56,
+  "fp": 508,
+  "tn": 561,
+  "otro": {
+    "nombre": "GBT",
+    "auc": 0.778,
+    "recall": 0.906,
+    "prec": 0.439,
+    "f1": 0.592,
+    "umbral": 0.1
+  },
+  "importances": [
+    [
+      "prov_idx",
+      0.1321
+    ],
+    [
+      "tasa_prom4",
+      0.1081
+    ],
+    [
+      "tasa_actual",
+      0.1048
+    ],
+    [
+      "tasa_lag2",
+      0.0719
+    ],
+    [
+      "tasa_lag1",
+      0.0704
+    ],
+    [
+      "hum_prom4",
+      0.0646
+    ],
+    [
+      "temp_prom4",
+      0.0536
+    ],
+    [
+      "se",
+      0.0531
+    ],
+    [
+      "lluvia_acum8",
+      0.0507
+    ],
+    [
+      "temp_actual",
+      0.0507
+    ],
+    [
+      "hum_actual",
+      0.0436
+    ],
+    [
+      "agua_actual",
+      0.0413
+    ]
+  ],
+  "nota_recall": "Priorizamos recall porque en salud pública perder un brote tiene un costo mucho mayor que una falsa alarma: una alarma extra se resuelve con una brigada de verificación; una omisión deja al MSP sin tiempo de reaccionar."
+}
