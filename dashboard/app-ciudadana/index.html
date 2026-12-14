@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VISIO · App ciudadana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+  <!-- Escenario exterior: fondo donde "flota" el celular -->
+  <main class="escenario">
+    <header class="escenario__cabecera">
+      <div class="escenario__marca">
+        <span class="escenario__punto"></span>
+        <span>VISIO · App ciudadana</span>
+      </div>
+    </header>
+
+    <!-- Silueta del celular -->
+    <div class="telefono" role="group" aria-label="Simulación de pantalla de celular">
+      <div class="telefono__marco">
+        <div class="telefono__notch" aria-hidden="true"></div>
+        <div class="telefono__altavoz" aria-hidden="true"></div>
+
+        <!-- Pantalla del celular: aquí va la app -->
+        <div class="pantalla" id="pantalla">
+          <!-- Barra de estado -->
+          <div class="pantalla__estado">
+            <span class="pantalla__hora">9:41</span>
+            <div class="pantalla__iconos">
+              <svg viewBox="0 0 18 10" width="18" height="10" aria-hidden="true"><path d="M1 8h2V6H1v2zm4 0h2V4H5v4zm4 0h2V2H9v6zm4 0h2V0h-2v8z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M7 2a7 7 0 0 1 5 2l-1 1a5 5 0 0 0-8 0L2 4a7 7 0 0 1 5-2zm0 3a3 3 0 0 1 2 1l-1 1a1.5 1.5 0 0 0-2 0L5 6a3 3 0 0 1 2-1zm0 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><rect x="1" y="2" width="17" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1"/><rect x="3" y="4" width="13" height="2" fill="currentColor"/><rect x="19" y="4" width="1.5" height="2" fill="currentColor"/></svg>
+            </div>
+          </div>
+
+          <!-- ======== PANTALLA: HOME ======== -->
+          <section class="vista vista--activa" data-vista="home">
+            <div class="vista__contenido">
+              <div class="saludo">
+                <p class="saludo__eyebrow" id="home-eyebrow">Boletín · cargando semana…</p>
+                <h1 class="saludo__titulo">Cuida tu salud,<br/>cuida tu barrio</h1>
+                <p class="saludo__sub">Información y alertas de dengue y leptospirosis en Ecuador.</p>
+              </div>
+
+              <!-- Tarjeta de estado de la provincia seleccionada -->
+              <article class="tarjeta-estado">
+                <div class="tarjeta-estado__fila">
+                  <span class="tarjeta-estado__etiqueta">Tu provincia</span>
+                  <button class="tarjeta-estado__cambiar" type="button">Cambiar</button>
+                </div>
+                <h2 class="tarjeta-estado__provincia" id="home-provincia-nombre">—</h2>
+                <div class="semaforo">
+                  <span class="semaforo__punto" id="home-semaforo-punto"></span>
+                  <span class="semaforo__texto" id="home-riesgo-texto">—</span>
+                </div>
+                <p class="tarjeta-estado__detalle" id="home-riesgo-detalle"></p>
+              </article>
+
+              <h3 class="seccion-titulo">¿Qué quieres hacer?</h3>
+              <div class="accesos">
+                <button class="acceso acceso--aprende" type="button" data-ir="historia">
+                  <div class="acceso__icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <!-- Libro abierto editorial -->
+                      <path d="M3 6.5 C 6 5.5 9.5 5.5 12 7 C 14.5 5.5 18 5.5 21 6.5 L 21 18.5 C 18 17.5 14.5 17.5 12 19 C 9.5 17.5 6 17.5 3 18.5 Z"/>
+                      <path d="M12 7 L 12 19" opacity="0.75"/>
+                      <!-- Líneas de texto sutil -->
+                      <path d="M6 10 L 10 10.2" opacity="0.55"/>
+                      <path d="M6 12 L 10 12.2" opacity="0.55"/>
+                      <path d="M6 14 L 9 14.2" opacity="0.55"/>
+                      <path d="M14 10.2 L 18 10" opacity="0.55"/>
+                      <path d="M14 12.2 L 18 12" opacity="0.55"/>
+                      <path d="M14 14.2 L 17 14" opacity="0.55"/>
+                      <!-- Marcador -->
+                      <path d="M16.5 5.6 L 16.5 9.5 L 17.5 8.6 L 18.5 9.5 L 18.5 5.6"/>
+                    </svg>
+                  </div>
+                  <span class="acceso__titulo">Conoce las enfermedades</span>
+                  <span class="acceso__sub">Historia animada</span>
+                </button>
+
+                <button class="acceso acceso--zonas" type="button" data-ir="zonas">
+                  <div class="acceso__icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <!-- Silueta simplificada del Ecuador -->
+                      <path d="M7.5 4.5 Q 11 3.5 15 4.5 Q 19 6 20 10 Q 20.5 13 19 16 Q 17 19 14 20 Q 11 20.5 8 19 Q 5 17 4.5 14 Q 4 11 4.5 8.5 Q 5 6 7.5 4.5 Z"/>
+                      <!-- Cordillera sutil -->
+                      <path d="M11 5 Q 11 12 10.5 19" opacity="0.4" stroke-dasharray="1 1.5"/>
+                      <!-- Zona crítica destacada -->
+                      <circle cx="14" cy="13" r="2" fill="currentColor" stroke="none"/>
+                      <circle cx="14" cy="13" r="3.8" opacity="0.5"/>
+                    </svg>
+                  </div>
+                  <span class="acceso__titulo">Zonas de riesgo</span>
+                  <span class="acceso__sub">Mapa del país</span>
+                </button>
+
+                <button class="acceso acceso--reporta" type="button" data-ir="reportar">
+                  <div class="acceso__icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <!-- Portapapeles clínico -->
+                      <path d="M8 5.5 L 6 5.5 Q 5 5.5 5 6.5 L 5 20 Q 5 21 6 21 L 18 21 Q 19 21 19 20 L 19 6.5 Q 19 5.5 18 5.5 L 16 5.5"/>
+                      <!-- Clip arriba -->
+                      <path d="M9 4 Q 9 3 10 3 L 14 3 Q 15 3 15 4 L 15 6 Q 15 7 14 7 L 10 7 Q 9 7 9 6 Z"/>
+                      <!-- Check de aprobación -->
+                      <path d="M8.5 13.5 L 11 16 L 15.5 11" stroke-width="1.8"/>
+                      <!-- Líneas de ficha -->
+                      <path d="M8 18 L 16 18" opacity="0.5"/>
+                    </svg>
+                  </div>
+                  <span class="acceso__titulo">Reportar un caso</span>
+                  <span class="acceso__sub">Ayuda a investigar</span>
+                </button>
+
+                <button class="acceso acceso--alertas" type="button" data-ir="alertas">
+                  <div class="acceso__icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <!-- Base/soporte -->
+                      <path d="M12 3 L 12 4.5"/>
+                      <!-- Campana editorial -->
+                      <path d="M5.5 17 Q 6 11 9 8.5 Q 10.4 7.5 12 7.5 Q 13.6 7.5 15 8.5 Q 18 11 18.5 17 L 19.5 18 L 4.5 18 Z"/>
+                      <!-- Badajo -->
+                      <path d="M10.5 20 Q 12 21.5 13.5 20"/>
+                      <!-- Marcador de notificación -->
+                      <circle cx="17.8" cy="7" r="2" fill="currentColor" stroke="none"/>
+                      <circle cx="17.8" cy="7" r="2.8" opacity="0.4"/>
+                    </svg>
+                  </div>
+                  <span class="acceso__titulo">Alertas</span>
+                  <span class="acceso__sub">Notificaciones</span>
+                </button>
+              </div>
+
+              <div class="pie-vista">
+                <small>Datos del Ministerio de Salud Pública · Demostración académica</small>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======== PLACEHOLDERS para pantallas siguientes ======== -->
+          <section class="vista" data-vista="historia">
+            <div class="vista__contenido vista__contenido--historia" id="historia-scroll">
+
+              <!-- Header introductorio -->
+              <header class="aprende__head">
+                <p class="aprende__eyebrow">Aprende</p>
+                <h1 class="aprende__titulo">De la lluvia a la enfermedad</h1>
+                <p class="aprende__sub">Desliza para ver cómo nacen el dengue y la leptospirosis.</p>
+                <p class="aprende__scroll-hint">Desliza hacia abajo ↓</p>
+              </header>
+
+              <!-- SCROLLYTELLING: lienzo sticky + steps -->
+              <div class="scrolly" id="scrolly">
+
+                <!-- Lienzo pegajoso: SVG grande + chips + texto que cambia -->
+                <div class="scrolly__stage en-1" id="scrolly-stage">
+                  <svg class="scrolly__svg" viewBox="0 0 320 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+
+                    <!-- NUBE -->
+                    <g class="elem elem--nube">
+                      <g transform="translate(160 60)">
+                        <path d="M-42 12 Q-58 8 -54 -6 Q-54 -22 -34 -22 Q-26 -36 -6 -32 Q10 -42 26 -32 Q46 -34 50 -16 Q64 -12 60 4 Q62 16 44 16 L-40 16 Q-50 16 -42 12 Z"
+                              fill="#eef2f4" stroke="#6b7a85" stroke-width="1.2" stroke-linejoin="round"/>
+                        <path d="M-30 8 Q-40 2 -36 -10" fill="none" stroke="#6b7a85" stroke-width="0.7" opacity="0.55"/>
+                        <path d="M22 6 Q30 2 26 -10" fill="none" stroke="#6b7a85" stroke-width="0.7" opacity="0.55"/>
+                      </g>
+                    </g>
+
+                    <!-- LLUVIA (gotas cayendo continuamente) -->
+                    <g class="elem elem--lluvia">
+                      <g class="gota" style="--gx: 92px;  --gd: 0s;    --gdur: 1.3s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 118px; --gd: 0.4s;  --gdur: 1.4s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 144px; --gd: 0.1s;  --gdur: 1.2s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 170px; --gd: 0.6s;  --gdur: 1.35s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 196px; --gd: 0.3s;  --gdur: 1.25s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 222px; --gd: 0.8s;  --gdur: 1.4s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 106px; --gd: 1.0s;  --gdur: 1.5s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 158px; --gd: 0.9s;  --gdur: 1.3s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 210px; --gd: 1.1s;  --gdur: 1.35s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 132px; --gd: 1.3s;  --gdur: 1.45s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                      <g class="gota" style="--gx: 184px; --gd: 1.5s;  --gdur: 1.3s;">
+                        <path d="M0 -6 Q-2 -2 -2 2 Q-2 5 0 5 Q2 5 2 2 Q2 -2 0 -6 Z" fill="#7fb3d3" stroke="#3d7998" stroke-width="0.5"/>
+                      </g>
+                    </g>
+
+                    <!-- SUELO (línea de tierra) -->
+                    <g class="elem elem--suelo">
+                      <line x1="12" y1="320" x2="308" y2="320" stroke="#8a7968" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.65"/>
+                    </g>
+
+                    <!-- CHARCO (agua estancada) -->
+                    <g class="elem elem--charco">
+                      <ellipse cx="160" cy="328" rx="115" ry="22" fill="#4a90bf" fill-opacity="0.5"/>
+                      <ellipse cx="160" cy="328" rx="115" ry="22" fill="none" stroke="#2d5a75" stroke-width="1.2"/>
+                      <path d="M70 324 Q 110 320 148 322" stroke="#cfe2e9" stroke-width="1" fill="none" opacity="0.8"/>
+                      <path d="M178 328 Q 215 324 248 326" stroke="#cfe2e9" stroke-width="0.9" fill="none" opacity="0.55"/>
+                      <path d="M100 322 L 118 324" stroke="#5c4a3f" stroke-width="1.3" stroke-linecap="round"/>
+                      <path d="M110 323 L 114 320" stroke="#5c4a3f" stroke-width="1" stroke-linecap="round"/>
+                      <path d="M225 326 Q 230 324 234 326 Q 232 330 226 328 Z" fill="#8ba888" stroke="#4e6b4a" stroke-width="0.6"/>
+                    </g>
+
+                    <!-- BACTERIAS en el charco -->
+                    <g class="elem elem--bacterias">
+                      <circle cx="95"  cy="328" r="1.3" fill="#c23b2a"/>
+                      <circle cx="118" cy="330" r="1.1" fill="#c23b2a"/>
+                      <circle cx="140" cy="326" r="1.3" fill="#c23b2a"/>
+                      <circle cx="162" cy="330" r="1.1" fill="#c23b2a"/>
+                      <circle cx="184" cy="326" r="1.3" fill="#c23b2a"/>
+                      <circle cx="206" cy="330" r="1.1" fill="#c23b2a"/>
+                      <circle cx="228" cy="328" r="1.3" fill="#c23b2a"/>
+                    </g>
+
+                    <!-- MOSQUITO -->
+                    <g class="elem elem--mosquito">
+                      <g class="mosq-sub">
+                        <g class="mosq-ala mosq-ala--izq">
+                          <ellipse cx="-5" cy="-4" rx="7" ry="3.5" fill="#f1f4f6" fill-opacity="0.75" stroke="#4a5862" stroke-width="0.5"/>
+                        </g>
+                        <g class="mosq-ala mosq-ala--der">
+                          <ellipse cx="5" cy="-4" rx="7" ry="3.5" fill="#f1f4f6" fill-opacity="0.75" stroke="#4a5862" stroke-width="0.5"/>
+                        </g>
+                        <ellipse cx="0" cy="-1" rx="2.2" ry="3" fill="#1d1d1d"/>
+                        <ellipse cx="0" cy="4.5" rx="1.8" ry="4.2" fill="#1d1d1d"/>
+                        <rect x="-1.7" y="2.6" width="3.4" height="0.5" fill="#fff" opacity="0.9"/>
+                        <rect x="-1.7" y="4.6" width="3.4" height="0.5" fill="#fff" opacity="0.9"/>
+                        <rect x="-1.7" y="6.6" width="3.4" height="0.5" fill="#fff" opacity="0.9"/>
+                        <circle cx="0" cy="-5.5" r="1.8" fill="#1d1d1d"/>
+                        <circle cx="-1" cy="-6" r="0.6" fill="#5a1a1a"/>
+                        <circle cx="1" cy="-6" r="0.6" fill="#5a1a1a"/>
+                        <line x1="0" y1="-7" x2="0" y2="-11" stroke="#1d1d1d" stroke-width="0.5"/>
+                        <path d="M-1 -7 Q-3 -10 -3 -13" stroke="#1d1d1d" stroke-width="0.4" fill="none"/>
+                        <path d="M1 -7 Q3 -10 3 -13" stroke="#1d1d1d" stroke-width="0.4" fill="none"/>
+                        <path d="M-2 -2 L-7 1 M-2 -1 L-6 3 M-2 1 L-5 5" stroke="#1d1d1d" stroke-width="0.4" fill="none" stroke-linecap="round"/>
+                        <path d="M2 -2 L7 1 M2 -1 L6 3 M2 1 L5 5" stroke="#1d1d1d" stroke-width="0.4" fill="none" stroke-linecap="round"/>
+                      </g>
+                    </g>
+
+                    <!-- RATA -->
+                    <g class="elem elem--rata">
+                      <g class="rata-sub">
+                        <path d="M-22 -2 Q-36 -6 -44 2 Q-50 10 -46 16" stroke="#c69292" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="0" rx="20" ry="10" fill="#6b5f50" stroke="#3a3328" stroke-width="1"/>
+                        <path d="M-15 -6 Q 0 -11 15 -6" stroke="#4a4136" stroke-width="0.9" fill="none" opacity="0.7"/>
+                        <g class="rata-pata rata-pata--a">
+                          <line x1="-12" y1="9" x2="-14" y2="15" stroke="#3a3328" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="rata-pata rata-pata--b">
+                          <line x1="-3" y1="10" x2="-2" y2="15" stroke="#3a3328" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="rata-pata rata-pata--a">
+                          <line x1="5" y1="10" x2="6" y2="15" stroke="#3a3328" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="rata-pata rata-pata--b">
+                          <line x1="12" y1="9" x2="14" y2="15" stroke="#3a3328" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <ellipse cx="18" cy="-2" rx="8.5" ry="6.2" fill="#6b5f50" stroke="#3a3328" stroke-width="1"/>
+                        <circle cx="15" cy="-8" r="3.3" fill="#8a7968" stroke="#3a3328" stroke-width="0.8"/>
+                        <circle cx="15" cy="-8" r="1.6" fill="#c69292"/>
+                        <ellipse cx="26" cy="0" rx="2" ry="1.4" fill="#3a3328"/>
+                        <circle cx="20" cy="-4" r="0.9" fill="#1a1a1a"/>
+                        <circle cx="20.3" cy="-4.3" r="0.3" fill="#fff"/>
+                        <path d="M24 1 L31 0 M24 2 L31 3" stroke="#3a3328" stroke-width="0.35" fill="none"/>
+                      </g>
+                    </g>
+
+                    <!-- PERSONA (silueta de perfil caminando hacia la izquierda) -->
+                    <g class="elem elem--persona">
+                      <g class="pers-sub">
+                        <circle cx="0" cy="-70" r="10" fill="#1a1a1a"/>
+                        <rect x="-2" y="-61" width="4" height="4" fill="#1a1a1a"/>
+                        <path d="M-9 -56 L-11 -16 L11 -16 L9 -56 Q0 -59 -9 -56 Z" fill="#1a1a1a"/>
+                        <path d="M8 -50 Q 14 -46 12 -32 Q 10 -22 7 -20" fill="#333" stroke="#1a1a1a" stroke-width="0.6"/>
+                        <g class="pers-brazo pers-brazo--del">
+                          <path d="M-8 -46 Q-13 -36 -14 -22" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
+                          <circle cx="-14" cy="-21" r="2.2" fill="#1a1a1a"/>
+                        </g>
+                        <g class="pers-brazo pers-brazo--tra">
+                          <path d="M8 -46 Q 13 -36 14 -22" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
+                          <circle cx="14" cy="-21" r="2.2" fill="#1a1a1a"/>
+                        </g>
+                        <g class="pers-pierna pers-pierna--del">
+                          <path d="M-5 -16 L-8 18" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                          <ellipse cx="-11" cy="20" rx="5.5" ry="2.2" fill="#1a1a1a"/>
+                        </g>
+                        <g class="pers-pierna pers-pierna--tra">
+                          <path d="M5 -16 L8 18" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                          <ellipse cx="11" cy="20" rx="5.5" ry="2.2" fill="#1a1a1a"/>
+                        </g>
+                      </g>
+                    </g>
+
+                  </svg>
+
+                  <!-- Chips laterales (uno por etapa) -->
+                  <span class="chip-lat chip-lat--der chip-lat--e1">
+                    <span class="chip-lat__dot" style="background:#4a90bf"></span>
+                    Está lloviendo
+                  </span>
+                  <span class="chip-lat chip-lat--izq chip-lat--e2">
+                    <span class="chip-lat__dot" style="background:#8a7968"></span>
+                    Agua estancada
+                  </span>
+                  <span class="chip-lat chip-lat--izq chip-lat--e3">
+                    <span class="chip-lat__dot" style="background:#1d1d1d"></span>
+                    Nace el Aedes
+                  </span>
+                  <span class="chip-lat chip-lat--der chip-lat--e4">
+                    <span class="chip-lat__dot" style="background:#c23b2a"></span>
+                    Agua contaminada
+                  </span>
+                  <span class="chip-lat chip-lat--der chip-lat--e5">
+                    <span class="chip-lat__dot" style="background:#c23b2a"></span>
+                    La bacteria entra
+                  </span>
+
+                  <!-- Texto corto que cambia con la etapa -->
+                  <div class="stage__pie" id="stage-pie">
+                    <p class="stage__pie-txt stage__pie-txt--e1">Han caído varios días de lluvia sobre la ciudad.</p>
+                    <p class="stage__pie-txt stage__pie-txt--e2">El agua se queda quieta en baldes, llantas y macetas olvidadas.</p>
+                    <p class="stage__pie-txt stage__pie-txt--e3">Ahí nace el mosquito <strong>Aedes aegypti</strong>, que transmite el <strong>dengue</strong>.</p>
+                    <p class="stage__pie-txt stage__pie-txt--e4">Las ratas pasan por el agua y la contaminan con bacterias.</p>
+                    <p class="stage__pie-txt stage__pie-txt--e5">Si alguien pisa esa agua, la bacteria puede entrar por la piel: <strong>leptospirosis</strong>.</p>
+                  </div>
+                </div>
+
+                <!-- Steps: triggers invisibles que disparan cada etapa -->
+                <div class="scrolly__step" data-etapa="1"></div>
+                <div class="scrolly__step" data-etapa="2"></div>
+                <div class="scrolly__step" data-etapa="3"></div>
+                <div class="scrolly__step" data-etapa="4"></div>
+                <div class="scrolly__step" data-etapa="5"></div>
+
+              </div>
+
+              <!-- Cierre: acciones concretas -->
+              <section class="cierre-aprende">
+                <p class="cierre__eyebrow">Tu rol</p>
+                <h2 class="cierre__titulo">Protege tu casa<br/>y tu barrio</h2>
+                <ul class="cierre__acciones">
+                  <li class="accion">
+                    <span class="accion__num">1</span>
+                    <div class="accion__texto-wrap">
+                      <strong class="accion__titulo">Vacía los recipientes con agua</strong>
+                      <p class="accion__detalle">Revisa macetas, llantas y baldes cada semana.</p>
+                    </div>
+                  </li>
+                  <li class="accion">
+                    <span class="accion__num">2</span>
+                    <div class="accion__texto-wrap">
+                      <strong class="accion__titulo">Evita el agua estancada</strong>
+                      <p class="accion__detalle">Si debes pasar, usa botas o calzado cerrado.</p>
+                    </div>
+                  </li>
+                  <li class="accion">
+                    <span class="accion__num">3</span>
+                    <div class="accion__texto-wrap">
+                      <strong class="accion__titulo">Reporta si hay síntomas</strong>
+                      <p class="accion__detalle">Fiebre alta, dolor muscular u ojos rojos: acude a un centro de salud.</p>
+                    </div>
+                  </li>
+                </ul>
+                <button class="btn-volver" type="button" data-ir="home">Volver al inicio</button>
+              </section>
+
+            </div>
+          </section>
+
+          <section class="vista" data-vista="zonas">
+            <div class="vista__contenido vista__contenido--zonas">
+
+              <header class="zonas__head">
+                <p class="zonas__eyebrow">Semana <span id="zonas-semana">—</span></p>
+                <h1 class="zonas__titulo">Zonas de riesgo</h1>
+                <p class="zonas__sub">Dónde hay más probabilidad de brote esta semana en Ecuador.</p>
+              </header>
+
+              <!-- Tabs enfermedad -->
+              <div class="zonas__tabs" role="tablist">
+                <button class="tab-enf tab-enf--activo" type="button" data-enf="dengue" role="tab">Dengue</button>
+                <button class="tab-enf" type="button" data-enf="leptospirosis" role="tab">Leptospirosis</button>
+              </div>
+
+              <!-- Barra de distribución (reemplaza las 3 tarjetas) -->
+              <div class="distribucion" id="zonas-distribucion"></div>
+
+              <!-- Bloques: destacados + compactos -->
+              <div class="zonas__grupos" id="zonas-grupos">
+                <p class="zonas__empty">Cargando datos del modelo…</p>
+              </div>
+
+            </div>
+          </section>
+          <section class="vista" data-vista="reportar">
+            <div class="vista__contenido vista__contenido--reportar">
+
+              <!-- FORMULARIO -->
+              <div class="reportar-form" id="reportar-form">
+                <header class="reportar__head">
+                  <p class="reportar__eyebrow">Ayuda a investigar</p>
+                  <h1 class="reportar__titulo">Reportar un caso</h1>
+                  <p class="reportar__sub">Tu reporte ayuda al equipo del Ministerio de Salud Pública a detectar brotes a tiempo.</p>
+                </header>
+
+                <!-- 1. Dónde vives -->
+                <section class="form-card">
+                  <h2 class="form-card__titulo">¿Dónde vives?</h2>
+                  <div class="form-campo">
+                    <label class="form-campo__label" for="reporte-provincia">Provincia</label>
+                    <select class="form-campo__select" id="reporte-provincia" required>
+                      <option value="">Elige tu provincia…</option>
+                    </select>
+                  </div>
+                  <div class="form-campo">
+                    <label class="form-campo__label" for="reporte-ciudad">Ciudad</label>
+                    <input class="form-campo__input" id="reporte-ciudad" type="text" placeholder="Ej. Portoviejo" required/>
+                  </div>
+                </section>
+
+                <!-- 2. Síntomas -->
+                <section class="form-card">
+                  <h2 class="form-card__titulo">¿Qué síntomas tienes?</h2>
+                  <p class="form-card__hint">Marca todos los que apliquen.</p>
+                  <div class="chips" id="reporte-sintomas">
+                    <label class="chip"><input type="checkbox" name="sintoma" value="fiebre_alta"/><span>Fiebre alta</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="dolor_ojos"/><span>Dolor detrás de los ojos</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="dolor_muscular"/><span>Dolor muscular</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="dolor_pantorrillas"/><span>Dolor en pantorrillas</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="ojos_rojos"/><span>Ojos rojos</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="manchas_piel"/><span>Manchas en la piel</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="nauseas"/><span>Náuseas o vómito</span></label>
+                    <label class="chip"><input type="checkbox" name="sintoma" value="cansancio"/><span>Cansancio fuerte</span></label>
+                  </div>
+                </section>
+
+                <!-- 3. Lluvia -->
+                <section class="form-card">
+                  <h2 class="form-card__titulo">Precipitaciones recientes</h2>
+                  <p class="form-card__hint">¿Se registraron lluvias en tu ciudad en las últimas dos semanas?</p>
+                  <div class="pastillas" id="reporte-lluvia" role="radiogroup">
+                    <label class="pastilla"><input type="radio" name="lluvia" value="mucho"/><span>Intensas</span></label>
+                    <label class="pastilla"><input type="radio" name="lluvia" value="algo"/><span>Moderadas</span></label>
+                    <label class="pastilla"><input type="radio" name="lluvia" value="no"/><span>No</span></label>
+                    <label class="pastilla"><input type="radio" name="lluvia" value="ns"/><span>No sé</span></label>
+                  </div>
+                </section>
+
+                <!-- Nota de privacidad + enviar -->
+                <p class="reportar__privacidad">
+                  Tu nombre no se guarda. Solo usamos la provincia, el cantón y los síntomas para investigar brotes.
+                </p>
+                <button class="btn-enviar" type="button" id="reporte-enviar">Enviar reporte</button>
+
+                <p class="reportar__error" id="reporte-error" hidden></p>
+              </div>
+
+              <!-- CONFIRMACIÓN (oculta hasta enviar) -->
+              <div class="reportar-ok" id="reportar-ok" hidden>
+                <div class="reportar-ok__circulo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                </div>
+                <h2 class="reportar-ok__titulo">Gracias por tu reporte</h2>
+                <p class="reportar-ok__sub">El equipo del MSP ya tiene tu información. Si tus síntomas empeoran, acude a un centro de salud.</p>
+                <button class="btn-secundario" type="button" id="reporte-otro">Reportar otro caso</button>
+                <button class="btn-link" type="button" data-ir="home">Volver al inicio</button>
+              </div>
+
+            </div>
+          </section>
+          <section class="vista" data-vista="alertas">
+            <div class="vista__contenido vista__contenido--alertas">
+
+              <header class="alertas__head">
+                <p class="alertas__eyebrow">Avisos para ti</p>
+                <h1 class="alertas__titulo">Alertas</h1>
+                <p class="alertas__sub">Notificaciones del riesgo e intervenciones en tu zona.</p>
+              </header>
+
+              <!-- Toggle visual (maqueta de preferencia push) -->
+              <div class="alertas__toggle" id="alertas-toggle">
+                <div class="toggle-info">
+                  <p class="toggle-info__clave">Notificaciones</p>
+                  <p class="toggle-info__detalle" id="alertas-provincia-aviso">—</p>
+                </div>
+                <button class="switch switch--on" type="button" role="switch" aria-checked="true" id="switch-push">
+                  <span class="switch__pin"></span>
+                </button>
+              </div>
+
+              <div class="alertas__lista" id="alertas-lista">
+                <p class="alertas__empty">Cargando notificaciones…</p>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- Tab bar -->
+          <nav class="tabbar" aria-label="Navegación principal">
+            <button class="tabbar__btn tabbar__btn--activo" data-ir="home" type="button">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+              <span>Inicio</span>
+            </button>
+            <button class="tabbar__btn" data-ir="zonas" type="button">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3l-6 3v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
+              <span>Zonas</span>
+            </button>
+            <button class="tabbar__btn tabbar__btn--principal" data-ir="reportar" type="button" aria-label="Reportar un caso">
+              <span class="tabbar__burbuja">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+            <button class="tabbar__btn" data-ir="alertas" type="button">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16l-2-2z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+              <span>Alertas</span>
+            </button>
+            <button class="tabbar__btn" data-ir="historia" type="button">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H18"/></svg>
+              <span>Aprende</span>
+            </button>
+          </nav>
+
+          <div class="pantalla__home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="telefono__leyenda">La información de esta app es simulada con datos reales del modelo.</p>
+    </div>
+  </main>
+
+  <!-- Diálogo para cambiar de provincia desde la tarjeta "Tu provincia" -->
+  <dialog id="dlg-provincia" class="dlg-provincia">
+    <form method="dialog">
+      <h3>Elige tu provincia</h3>
+      <select id="sel-provincia-home" class="form-campo__select"></select>
+      <menu>
+        <button value="cancel" type="submit">Cancelar</button>
+        <button id="dlg-ok" value="ok" type="submit">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

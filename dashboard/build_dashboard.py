@@ -14,9 +14,3 @@ out = (TPL.replace('/*__PATHS__*/0', PATHS).replace('/*__RISK__*/0', RISK)
           .replace('/*__DETALLE__*/0', DETALLE))
 open(os.path.join(base, 'historico.html'), 'w', encoding='utf-8').write(out)
 print('index.html construido:', len(out), 'bytes')
-
-# --- app ciudadana (movil) ---
-TPL_C = open(os.path.join(base, 'plantilla_ciudadano.html'), encoding='utf-8').read()
-out_c = TPL_C.replace('/*__RISK__*/0', RISK).replace('/*__POBL__*/0', POBL)
-open(os.path.join(base, 'ciudadano.html'), 'w', encoding='utf-8').write(out_c)
-print('ciudadano.html construido:', len(out_c), 'bytes')

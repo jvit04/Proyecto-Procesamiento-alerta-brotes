@@ -12,8 +12,9 @@ El dashboard ya está generado y funciona **sin internet ni instalación**.
 
 1. Entra a la carpeta `dashboard/`.
 2. Doble clic en **`index.html`** → se abre en el navegador (Chrome recomendado).
-3. Para la **app ciudadana** (versión celular): abre **`ciudadano.html`**.
-   Para verla como teléfono: F12 → clic en el ícono de móvil (arriba a la izquierda).
+3. Para la **app ciudadana** (versión celular): dentro del dashboard usa el enlace
+   **“Mantenerse informado”** del menú lateral, o abre directamente
+   **`dashboard/app-ciudadana/index.html`**.
 
 Eso es todo para revisar el resultado visual. ✅
 
@@ -55,13 +56,14 @@ Necesitas:
 ```powershell
 python dashboard/build_dashboard.py
 ```
-Genera `dashboard/index.html` y `dashboard/ciudadano.html`.
+Genera `dashboard/index.html` (la app ciudadana vive en `dashboard/app-ciudadana/`
+y no se regenera desde este script).
 
 ---
 
 ## 📁 Estructura
 ```
-dashboard/   El dashboard web + la app ciudadana (index.html, ciudadano.html)
+dashboard/   El dashboard web (index.html) + la app ciudadana (app-ciudadana/)
 src/         Código Python: ingesta (PDF→datos), procesamiento y modelos Spark
 docker/      El stack Big Data (HDFS, Kafka, Spark) en docker-compose
 data/        Datos procesados (data/processed). Los PDF crudos NO vienen (ver abajo)
