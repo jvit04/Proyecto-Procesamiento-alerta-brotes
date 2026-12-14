@@ -1,63 +1,117 @@
-# Stack Big Data — cómo encenderlo
+# VISIO — Infraestructura Big Data
 
-La "fábrica de datos" del proyecto, en Docker. Son 5 contenedores:
+Esta guía describe la infraestructura definida en `docker/docker-compose.yml`. Los comandos se ejecutan desde la raíz del repositorio, salvo indicación contraria.
 
-| Contenedor | Rol | Panel web |
-|---|---|---|
-| `namenode` | HDFS — jefe de la bodega | http://localhost:9870 |
-| `datanode` | HDFS — guarda los datos | — |
-| `kafka` | Banda de mensajes en vivo | — (puerto 29092) |
-| `spark-master` | Spark — reparte el trabajo | http://localhost:8080 |
-| `spark-worker` | Spark — procesa y entrena | — |
+## Servicios
 
-## 1. Encender
+| Contenedor | Tecnología y función | Puerto publicado | Límite RAM |
+|---|---|---|---:|
+| `namenode` | Hadoop HDFS 3.2.1: metadatos | 9870, 9000 | 1 GB |
+| `datanode` | Hadoop HDFS 3.2.1: bloques | — | 1 GB |
+| `kafka` | Kafka 3.7.0, modo KRaft | 29092 | 1 GB |
+| `spark-master` | Spark 3.5.1: coordinación | 8080, 7077 | 1 GB |
+| `spark-worker` | Spark 3.5.1: ejecución | — | 3 GB |
 
-1. Abre **Docker Desktop** (el icono de la ballena) y espera a que diga *Running*.
-2. En la terminal, parada en la carpeta `docker/`:
+Spark utiliza una imagen construida localmente, `alerta-brotes-spark:3.5.1`. El worker anuncia 2 GB de memoria y 2 núcleos. Los límites de contenedor suman 7 GB y no equivalen al consumo efectivo. El script V3 solicita 512 MB para el driver, 512 MB para el executor y un núcleo de ejecución.
 
-```powershell
-cd C:\Users\LEONOR\Documents\proyecto-alerta-brotes\docker
-docker compose up -d
+Kafka funciona sin ZooKeeper. Los clientes del host utilizan `localhost:29092`; los servicios internos, `kafka:9092`.
+
+## Inicio recomendado
+
+Con Docker activo, Python 3, Bash y curl disponibles:
+
+```bash
+bash docker/iniciar_visio.sh
 ```
 
-La **primera vez** descarga las imágenes (varios minutos, según tu internet). Las
-siguientes veces arranca en segundos.
+El script automatiza el arranque, preparación de tópicos Kafka, carga y procesamiento de datos, entrenamiento V3 cuando faltan los resultados esperados, exportación de métricas y series, streaming, consumidor y servidor web. Mantener la terminal abierta durante la ejecución.
 
-## 2. Ver que todo está arriba
+Para preparar únicamente infraestructura, datos y modelos:
 
-```powershell
-docker compose ps
+```bash
+bash docker/iniciar_visio.sh --preparar
 ```
 
-Deberías ver los 5 contenedores en estado `running`/`healthy`.
+La primera ejecución necesita descargar imágenes y dependencias y puede tardar considerablemente más que un reinicio. El flujo automatizado se ha utilizado en Fedora; no se certifica una instalación limpia multiplataforma.
 
-## 3. Preparar la bodega HDFS (crear zonas y cargar los datos)
+## Operación manual y diagnóstico
 
-Una sola vez, después del primer arranque:
+Arrancar únicamente los contenedores (no equivale a iniciar VISIO completo):
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\preparar_hdfs.ps1
+```bash
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-Esto crea las zonas `/raw`, `/processed`, `/models` y sube los CSV de
-`data/processed` a `/processed` dentro de HDFS.
+Consultar estado y consumo:
 
-## 4. Paneles para mirar (opcional, bonito para el informe)
-
-- **HDFS:** http://localhost:9870 → pestaña *Utilities → Browse the file system*.
-- **Spark:** http://localhost:8080 → ves el master y el worker conectados.
-
-## 5. Apagar
-
-```powershell
-docker compose down
+```bash
+docker compose -f docker/docker-compose.yml ps
+docker stats --no-stream
 ```
 
-Los datos de la bodega **no se borran** (quedan en volúmenes). Para borrar también
-los datos: `docker compose down -v`.
+Comprobar HDFS y Spark:
 
-## Memoria (laptop de 12 GB)
+```bash
+docker exec namenode hdfs dfsadmin -report
+docker exec namenode hdfs dfs -ls /
+curl -fsS http://localhost:8080/json/
+```
 
-Cada contenedor tiene un límite de RAM (suman ~7 GB). Si Docker Desktop se queda
-corto, dale más memoria en *Settings → Resources* (recomendado: 8 GB). Si algún
-contenedor se apaga solo, avísame y bajamos los límites.
+Listar tópicos Kafka:
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+```
+
+Los scripts `preparar_hdfs.sh` y `preparar_hdfs.ps1` corresponden a procedimientos de preparación manual anteriores. Para el flujo V3 completo se recomienda el script automatizado. El script `preparar_kafka.sh` se invoca desde este último.
+
+## Almacenamiento
+
+- `/raw`: gacetas originales, cuando están disponibles localmente.
+- `/processed/v2/csv` y `/processed/v2/parquet`: datos V2.
+- `/processed/v3/csv`, `/processed/v3/parquet` y `/processed/v3/features`: datos y características V3.
+- `/models/v3`: modelos y métricas por enfermedad.
+
+Los volúmenes nombrados `hdfs_namenode` y `hdfs_datanode` conservan los datos HDFS. Kafka no tiene un volumen persistente explícito en el Compose actual: no debe asumirse que sus eventos sobreviven a la eliminación o recreación del contenedor.
+
+## Interfaces y logs
+
+- HDFS: http://localhost:9870
+- Spark Master: http://localhost:8080
+- VISIO: http://127.0.0.1:8000
+
+Durante la ejecución completa:
+
+```bash
+tail -f docs/logs/streaming-riesgo-v3.log
+```
+
+En otra terminal:
+
+```bash
+tail -f docs/logs/consumidor-v3.log
+```
+
+El registro HTTP se encuentra en `docs/logs/dashboard-v3.log`. Los logs de aplicación se excluyen de Git.
+
+## Detener y reanudar
+
+Pulsar Ctrl+C en la terminal del script de inicio para detener los procesos de aplicación. Esto no apaga Docker. Después, para detener los contenedores conservándolos:
+
+```bash
+docker compose -f docker/docker-compose.yml stop
+```
+
+Para reanudar el sistema completo:
+
+```bash
+bash docker/iniciar_visio.sh
+```
+
+Evitar `docker compose down -v`, que elimina los volúmenes HDFS. No eliminar checkpoints ni tópicos como parte de un reinicio normal. La eliminación o recreación de contenedores puede afectar al estado de Kafka.
+
+## Seguridad y alcance
+
+Configuración destinada a demostraciones académicas locales. Los puertos publicados por Compose pueden quedar accesibles desde otras interfaces del host; Kafka utiliza PLAINTEXT. No exponer estos servicios directamente a Internet ni utilizar esta configuración como despliegue de producción.
+
+Volver al [README principal](../README.md).
