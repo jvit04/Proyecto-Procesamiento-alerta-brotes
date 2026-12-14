@@ -309,7 +309,7 @@ body {
   line-height: 1.45;
 }
 
-/* Semáforo */
+/* Semáforo (versión legacy, aún usado en otras vistas) */
 .semaforo { display: inline-flex; align-items: center; gap: 10px; }
 .semaforo__punto {
   width: 12px; height: 12px;
@@ -322,6 +322,42 @@ body {
   font-weight: 600;
   color: var(--tinta);
 }
+/* Colores por nivel (independientes del color heredado) */
+.semaforo__punto--alto  { background: var(--rojo);  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rojo) 22%, transparent); }
+.semaforo__punto--medio { background: var(--ambar); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ambar) 22%, transparent); }
+.semaforo__punto--bajo  { background: var(--verde); box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 22%, transparent); }
+.semaforo__punto--sin   { background: #c7c7c7; box-shadow: 0 0 0 4px rgba(199,199,199,0.22); }
+
+/* Lista de semáforos por enfermedad (tarjeta "Tu provincia") */
+.semaforo-lista {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.semaforo-lista__item {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.semaforo-lista__enf {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.semaforo-lista__nivel {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.semaforo-lista__nivel--alto  { color: var(--rojo); }
+.semaforo-lista__nivel--medio { color: var(--ambar); }
+.semaforo-lista__nivel--bajo  { color: var(--verde); }
+.semaforo-lista__nivel--sin   { color: var(--tinta-3); }
 
 /* Accesos */
 .seccion-titulo {
@@ -442,9 +478,20 @@ body {
 /* Header introductorio */
 .aprende__head {
   text-align: center;
-  padding: 36px 24px 26px;
-  background: linear-gradient(180deg, #e5ebee 0%, #fafaf7 100%);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  padding: 36px 24px 42px;
+  background: linear-gradient(180deg, #fcfdfd 0%, #ebf0f2 55%, #c7d4dd 100%);
+  border-bottom: none;
+  position: relative;
+}
+/* Fundido suave entre el header y el inicio del lienzo */
+.aprende__head::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -22px;
+  height: 24px;
+  background: linear-gradient(180deg, #c7d4dd 0%, rgba(199, 212, 221, 0) 100%);
+  pointer-events: none;
 }
 .aprende__eyebrow {
   margin: 0 0 8px;
@@ -488,18 +535,21 @@ body {
 .scrolly__stage {
   position: sticky;
   top: 0;
-  height: 560px;
+  height: 100%;
+  min-height: 520px;
   width: 100%;
-  background: linear-gradient(180deg, #e5ebee 0%, #f3ede1 100%);
+  background: linear-gradient(180deg, #d7e1e7 0%, #e5eaec 55%, #ebe8df 100%);
   overflow: hidden;
-  transition: background 1.4s ease;
+  transition: background 2.6s cubic-bezier(0.4, 0, 0.3, 1);
   z-index: 1;
 }
-.scrolly__stage.en-1 { background: linear-gradient(180deg, #e5ebee 0%, #f0eadd 100%); }
-.scrolly__stage.en-2 { background: linear-gradient(180deg, #e7ebdf 0%, #ece3d0 100%); }
-.scrolly__stage.en-3 { background: linear-gradient(180deg, #ece7d5 0%, #e8dec8 100%); }
-.scrolly__stage.en-4 { background: linear-gradient(180deg, #e8dec8 0%, #ddd1b8 100%); }
-.scrolly__stage.en-5 { background: linear-gradient(180deg, #ddd1b8 0%, #d4c7aa 100%); }
+/* Paleta coherente "día": nublado (gris-azul) → cielo despejado muy luminoso */
+.scrolly__stage.en-1 { background: linear-gradient(180deg, #c7d4dd 0%, #d6dfe4 55%, #e3e9e8 100%); }
+.scrolly__stage.en-2 { background: linear-gradient(180deg, #d9e2e7 0%, #e9eded 55%, #f1f3ee 100%); }
+.scrolly__stage.en-3 { background: linear-gradient(180deg, #e3eef3 0%, #eef4f1 55%, #f8f6eb 100%); }
+.scrolly__stage.en-4 { background: linear-gradient(180deg, #e0edf3 0%, #edf4f0 55%, #faf8e9 100%); }
+.scrolly__stage.en-5 { background: linear-gradient(180deg, #e0edf3 0%, #edf4f0 55%, #faf8e9 100%); }
+.scrolly__stage.en-6 { background: linear-gradient(180deg, #ebf2f1 0%, #f5f6ec 50%, #faf9f2 100%); }
 
 .scrolly__svg {
   width: 100%;
@@ -513,7 +563,9 @@ body {
   height: 440px;
   pointer-events: none;
 }
-.scrolly__step[data-etapa="1"] { height: 180px; }
+.scrolly__step[data-etapa="1"] { height: 220px; }
+.scrolly__step[data-etapa="4"] { height: 520px; }
+.scrolly__step[data-etapa="6"] { height: 480px; }
 
 /* ============== Elementos del lienzo (transiciones comunes) ============== */
 .elem {
@@ -521,20 +573,33 @@ body {
   transform-origin: 0 0;
 }
 
-/* --- NUBE: siempre arriba, se difumina cuando escampa --- */
+/* --- NUBES: tres nubes; cuando escampa se desplazan y salen (izq/der) --- */
 .elem--nube {
   opacity: 1;
-  transition: opacity 1.2s ease;
+  transform: translate(0, 0);
+  transition: opacity 1.8s ease, transform 2.4s cubic-bezier(0.22, 0.9, 0.32, 1);
 }
-.scrolly__stage.en-3 .elem--nube { opacity: 0.35; }
-.scrolly__stage.en-4 .elem--nube,
-.scrolly__stage.en-5 .elem--nube { opacity: 0; }
+/* etapa 3: apenas empiezan a separarse, siguen visibles tenues */
+.scrolly__stage.en-3 .nube--a { transform: translate(-28px, -6px); opacity: 0.6; }
+.scrolly__stage.en-3 .nube--b { transform: translate(18px, -4px);  opacity: 0.55; }
+.scrolly__stage.en-3 .nube--c { transform: translate(42px, -10px); opacity: 0.6; }
+/* etapas 4-6: se dispersan y salen del cuadro */
+.scrolly__stage.en-4 .nube--a,
+.scrolly__stage.en-5 .nube--a,
+.scrolly__stage.en-6 .nube--a { transform: translate(-220px, -18px); opacity: 0; }
+.scrolly__stage.en-4 .nube--b,
+.scrolly__stage.en-5 .nube--b,
+.scrolly__stage.en-6 .nube--b { transform: translate(220px, -22px); opacity: 0; }
+.scrolly__stage.en-4 .nube--c,
+.scrolly__stage.en-5 .nube--c,
+.scrolly__stage.en-6 .nube--c { transform: translate(260px, -28px); opacity: 0; }
 
 /* --- LLUVIA: gotas infinitas; se apaga en etapas finales --- */
-.elem--lluvia { opacity: 1; transition: opacity 1.2s ease; }
-.scrolly__stage.en-3 .elem--lluvia { opacity: 0.25; }
+.elem--lluvia { opacity: 1; transition: opacity 1.6s ease; }
+.scrolly__stage.en-3 .elem--lluvia { opacity: 0.22; }
 .scrolly__stage.en-4 .elem--lluvia,
-.scrolly__stage.en-5 .elem--lluvia { opacity: 0; }
+.scrolly__stage.en-5 .elem--lluvia,
+.scrolly__stage.en-6 .elem--lluvia { opacity: 0; }
 
 .gota {
   animation: gota-cae var(--gdur, 1.4s) linear infinite;
@@ -542,53 +607,67 @@ body {
   transform-box: view-box;
 }
 @keyframes gota-cae {
-  0%   { transform: translate(var(--gx, 160px), 90px); opacity: 0; }
+  0%   { transform: translate(var(--gx, 160px), 110px); opacity: 0; }
   10%  { opacity: 1; }
   85%  { opacity: 1; }
-  100% { transform: translate(var(--gx, 160px), 320px); opacity: 0; }
+  100% { transform: translate(var(--gx, 160px), 445px); opacity: 0; }
 }
 
 /* --- SUELO: aparece cuando empieza a formarse el charco --- */
-.elem--suelo { opacity: 0; transition: opacity 1s ease; }
+.elem--suelo { opacity: 0; transition: opacity 1.2s ease; }
 .scrolly__stage.en-2 .elem--suelo,
 .scrolly__stage.en-3 .elem--suelo,
 .scrolly__stage.en-4 .elem--suelo,
-.scrolly__stage.en-5 .elem--suelo { opacity: 1; }
+.scrolly__stage.en-5 .elem--suelo,
+.scrolly__stage.en-6 .elem--suelo { opacity: 1; }
 
-/* --- CHARCO: scaleX/Y crece desde el centro del charco (160, 328) --- */
+/* --- CHARCO: scaleX/Y crece desde el centro del charco (160, 456) --- */
 .elem--charco {
   opacity: 0;
-  transform-origin: 160px 328px;
+  transform-origin: 160px 456px;
   transform: scale(0.15, 0.08);
-  transition: opacity 1.2s ease, transform 1.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+  transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.34, 1.2, 0.64, 1);
 }
 .scrolly__stage.en-2 .elem--charco,
 .scrolly__stage.en-3 .elem--charco,
 .scrolly__stage.en-4 .elem--charco,
-.scrolly__stage.en-5 .elem--charco {
+.scrolly__stage.en-5 .elem--charco,
+.scrolly__stage.en-6 .elem--charco {
   opacity: 1;
   transform: scale(1);
 }
 
-/* --- BACTERIAS: aparecen cuando la rata ya pasó --- */
-.elem--bacterias { opacity: 0; transition: opacity 1.4s ease 0.3s; }
-.scrolly__stage.en-4 .elem--bacterias,
-.scrolly__stage.en-5 .elem--bacterias { opacity: 0.85; }
+/* --- BACTERIAS: aparecen cuando la rata ya cruzó (en e4 con delay, en e5/e6 directas) --- */
+.elem--bacterias { opacity: 0; transition: opacity 1.4s ease; }
+.scrolly__stage.en-4 .elem--bacterias {
+  animation: bact-aparece 1.6s ease 10s forwards;
+}
+.scrolly__stage.en-5 .elem--bacterias,
+.scrolly__stage.en-6 .elem--bacterias { opacity: 0.85; }
+@keyframes bact-aparece {
+  0%   { opacity: 0; }
+  100% { opacity: 0.85; }
+}
 
-/* --- MOSQUITO: emerge del charco (160, 328) y vuela hacia arriba-derecha --- */
+/* --- MOSQUITO: nace del charco (160, 456), sube lento con pausa, vuela hacia arriba-derecha --- */
 .elem--mosquito {
   opacity: 0;
-  transform: translate(160px, 328px) scale(0.3);
-  transition: opacity 1s ease, transform 3.2s cubic-bezier(0.4, 0, 0.3, 1);
+  transform: translate(160px, 456px) scale(0.22);
 }
-.scrolly__stage.en-3 .elem--mosquito {
-  opacity: 1;
-  transform: translate(245px, 95px) scale(1.4);
-}
+.scrolly__stage.en-3 .elem--mosquito,
 .scrolly__stage.en-4 .elem--mosquito,
-.scrolly__stage.en-5 .elem--mosquito {
-  opacity: 0;
-  transform: translate(345px, 40px) scale(1.6);
+.scrolly__stage.en-5 .elem--mosquito,
+.scrolly__stage.en-6 .elem--mosquito {
+  animation: mosq-nace 6.2s cubic-bezier(0.38, 0.05, 0.4, 1) forwards;
+}
+@keyframes mosq-nace {
+  0%   { opacity: 0;    transform: translate(160px, 456px) scale(0.22); }
+  6%   { opacity: 0.55; transform: translate(160px, 450px) scale(0.3); }
+  16%  { opacity: 1;    transform: translate(164px, 418px) scale(0.55); }
+  32%  { opacity: 1;    transform: translate(182px, 320px) scale(0.85); }
+  55%  { opacity: 1;    transform: translate(220px, 200px) scale(1.2); }
+  80%  { opacity: 1;    transform: translate(258px, 110px) scale(1.4); }
+  100% { opacity: 0;    transform: translate(335px, 50px)  scale(1.55); }
 }
 /* Aleteo infinito (relativo al propio bbox del ala) */
 .mosq-ala {
@@ -602,49 +681,60 @@ body {
   to   { scale: 1.1 0.3; }
 }
 
-/* --- RATA: cruza caminando sobre el charco, de izquierda a derecha --- */
+/* --- RATA: cruza caminando entera sobre el charco, de izquierda a derecha, pausada --- */
 .elem--rata {
   opacity: 0;
-  transform: translate(-60px, 332px);
-  transition: opacity 0.9s ease, transform 4.5s linear;
+  transform: translate(-80px, 442px);
 }
-.scrolly__stage.en-4 .elem--rata {
-  opacity: 1;
-  transform: translate(380px, 332px);
+.scrolly__stage.en-4 .elem--rata,
+.scrolly__stage.en-5 .elem--rata,
+.scrolly__stage.en-6 .elem--rata {
+  animation: rata-cruce 12s linear forwards;
 }
-.scrolly__stage.en-5 .elem--rata {
-  opacity: 0;
-  transform: translate(440px, 332px);
+@keyframes rata-cruce {
+  0%   { opacity: 0; transform: translate(-80px, 442px); }
+  8%   { opacity: 1; transform: translate(-30px, 442px); }
+  85%  { opacity: 1; transform: translate(360px, 442px); }
+  100% { opacity: 0; transform: translate(440px, 442px); }
 }
-/* Patas en caminata */
+/* Patas en caminata (persisten mientras la rata está en escena) */
 .rata-pata { transform-box: fill-box; transform-origin: top center; }
-.scrolly__stage.en-4 .rata-pata--a {
-  animation: rata-paso 0.32s ease-in-out infinite;
-}
-.scrolly__stage.en-4 .rata-pata--b {
-  animation: rata-paso 0.32s ease-in-out 0.16s infinite;
-}
+.scrolly__stage.en-4 .rata-pata--a,
+.scrolly__stage.en-5 .rata-pata--a,
+.scrolly__stage.en-6 .rata-pata--a { animation: rata-paso 0.75s ease-in-out infinite; }
+.scrolly__stage.en-4 .rata-pata--b,
+.scrolly__stage.en-5 .rata-pata--b,
+.scrolly__stage.en-6 .rata-pata--b { animation: rata-paso 0.75s ease-in-out 0.37s infinite; }
 @keyframes rata-paso {
   0%, 100% { translate: 0 0; }
   50%      { translate: 0 -3px; }
 }
 
-/* --- PERSONA: entra desde la derecha y se acerca al charco caminando --- */
+/* --- PERSONA: entra desde la derecha, llega al charco (e5), y sale por la izquierda (e6) --- */
 .elem--persona {
   opacity: 0;
-  transform: translate(420px, 320px);
+  transform: translate(420px, 440px);
   transition: opacity 0.9s ease, transform 3.8s linear;
 }
 .scrolly__stage.en-5 .elem--persona {
   opacity: 1;
-  transform: translate(190px, 320px);
+  transform: translate(190px, 440px);
+}
+.scrolly__stage.en-6 .elem--persona {
+  opacity: 1;
+  transform: translate(-80px, 440px);
+  transition: opacity 0.9s ease, transform 4.4s linear;
 }
 /* Piernas y brazos caminando */
 .pers-pierna, .pers-brazo { transform-box: fill-box; transform-origin: top center; }
-.scrolly__stage.en-5 .pers-pierna--del { animation: pers-paso-a 0.58s ease-in-out infinite; }
-.scrolly__stage.en-5 .pers-pierna--tra { animation: pers-paso-b 0.58s ease-in-out infinite; }
-.scrolly__stage.en-5 .pers-brazo--del  { animation: pers-paso-b 0.58s ease-in-out infinite; }
-.scrolly__stage.en-5 .pers-brazo--tra  { animation: pers-paso-a 0.58s ease-in-out infinite; }
+.scrolly__stage.en-5 .pers-pierna--del,
+.scrolly__stage.en-6 .pers-pierna--del { animation: pers-paso-a 0.58s ease-in-out infinite; }
+.scrolly__stage.en-5 .pers-pierna--tra,
+.scrolly__stage.en-6 .pers-pierna--tra { animation: pers-paso-b 0.58s ease-in-out infinite; }
+.scrolly__stage.en-5 .pers-brazo--del,
+.scrolly__stage.en-6 .pers-brazo--del  { animation: pers-paso-b 0.58s ease-in-out infinite; }
+.scrolly__stage.en-5 .pers-brazo--tra,
+.scrolly__stage.en-6 .pers-brazo--tra  { animation: pers-paso-a 0.58s ease-in-out infinite; }
 @keyframes pers-paso-a {
   0%,100% { rotate: -14deg; }
   50%     { rotate: 14deg; }
@@ -682,12 +772,12 @@ body {
   border-radius: 50%;
   flex-shrink: 0;
 }
-/* Posición vertical por chip (dentro del stage de 560px) */
-.chip-lat--e1 { top: 110px; }
-.chip-lat--e2 { top: 350px; }
-.chip-lat--e3 { top: 160px; }
-.chip-lat--e4 { top: 370px; }
-.chip-lat--e5 { top: 240px; }
+/* Posición vertical por chip (relativa al stage que llena el scroller) */
+.chip-lat--e1 { top: 26%; }
+.chip-lat--e2 { top: 62%; }
+.chip-lat--e3 { top: 22%; }
+.chip-lat--e4 { top: 42%; }
+.chip-lat--e5 { top: 48%; }
 
 /* Visibilidad por etapa */
 .scrolly__stage.en-1 .chip-lat--e1,
@@ -695,6 +785,7 @@ body {
 .scrolly__stage.en-3 .chip-lat--e3 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 0.3s; }
 .scrolly__stage.en-4 .chip-lat--e4 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 1.2s; }
 .scrolly__stage.en-5 .chip-lat--e5 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 1.4s; }
+/* en-6: la persona sale caminando, no se añade chip nuevo */
 
 /* ============== Texto corto en el pie del stage ============== */
 .stage__pie {
@@ -723,18 +814,35 @@ body {
 .scrolly__stage.en-2 .stage__pie-txt--e2,
 .scrolly__stage.en-3 .stage__pie-txt--e3,
 .scrolly__stage.en-4 .stage__pie-txt--e4,
-.scrolly__stage.en-5 .stage__pie-txt--e5 {
+.scrolly__stage.en-5 .stage__pie-txt--e5,
+.scrolly__stage.en-6 .stage__pie-txt--e5 {
   opacity: 1;
   transform: translateY(0);
   transition-delay: 0.25s;
 }
+/* En la etapa 6 el texto se desvanece suavemente al final para ceder al cierre */
+.scrolly__stage.en-6 .stage__pie-txt--e5 {
+  opacity: 0.55;
+  transition: opacity 1.8s ease 1.2s;
+}
 
 /* ============== Cierre: acciones ============== */
 .cierre-aprende {
-  padding: 36px 22px 28px;
-  background: #fafaf7;
+  padding: 48px 22px 32px;
+  background: linear-gradient(180deg, #f6f6f0 0%, #fafaf7 80px, #fafaf7 160px);
   position: relative;
   z-index: 2;
+}
+/* Mascarilla que funde el final del lienzo con el cierre (sin corte) */
+.cierre-aprende::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -28px;
+  height: 32px;
+  background: linear-gradient(180deg, rgba(246, 246, 240, 0) 0%, #f6f6f0 100%);
+  pointer-events: none;
+  z-index: 3;
 }
 .cierre__eyebrow {
   margin: 0 0 8px;

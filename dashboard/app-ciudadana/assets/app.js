@@ -185,35 +185,43 @@
     }
 
     const nomEl = document.getElementById("home-provincia-nombre");
-    const txtEl = document.getElementById("home-riesgo-texto");
     const detEl = document.getElementById("home-riesgo-detalle");
-    const puntoEl = document.getElementById("home-semaforo-punto");
     const tarjeta = document.querySelector(".tarjeta-estado");
     if (!nomEl || !tarjeta) return;
 
     nomEl.textContent = prov.nombre;
 
+    const etiquetaNivel = { alto: "Alto", medio: "Medio", bajo: "Bajo" };
+    const pintarFila = (idPunto, idNivel, n) => {
+      const punto = document.getElementById(idPunto);
+      const txt   = document.getElementById(idNivel);
+      if (!punto || !txt) return;
+      const key = n || "sin";
+      punto.className = "semaforo__punto semaforo__punto--" + key;
+      txt.className = "semaforo-lista__nivel semaforo-lista__nivel--" + key;
+      txt.textContent = n ? etiquetaNivel[n] : "Sin datos";
+    };
+    pintarFila("home-punto-dengue", "home-nivel-dengue", nDen);
+    pintarFila("home-punto-lepto",  "home-nivel-lepto",  nLep);
+
+    // Detalle contextual: menciona la(s) enfermedad(es) en el peor nivel
     const nivel = peorNivel(nDen, nLep);
-
+    let enfTxt = "";
     if (nivel) {
-      txtEl.textContent = `Riesgo ${nivel} esta semana`;
-    } else {
-      txtEl.textContent = "Sin datos del modelo";
+      const enfs = [];
+      if (nDen === nivel) enfs.push("dengue");
+      if (nLep === nivel) enfs.push("leptospirosis");
+      enfTxt = enfs.length === 2 ? "dengue y leptospirosis" : enfs[0];
     }
-
     const detalle = {
-      alto:  "Riesgo alto. Elimina criaderos, usa repelente y consulta si tienes fiebre.",
-      medio: "Riesgo moderado. Vacía recipientes con agua y mantente atento a síntomas.",
+      alto:  `Riesgo alto de ${enfTxt}. Elimina el agua estancada en tu casa, usa repelente y consulta si tienes fiebre.`,
+      medio: `Riesgo moderado de ${enfTxt}. Vacía recipientes con agua y mantente atento a síntomas.`,
       bajo:  "Riesgo bajo. Mantén las medidas de prevención habituales.",
     };
-    detEl.textContent = detalle[nivel] || "";
+    detEl.textContent = nivel ? detalle[nivel] : "Sin datos del modelo para tu provincia.";
 
     tarjeta.classList.remove("tarjeta-estado--alto", "tarjeta-estado--medio", "tarjeta-estado--bajo");
-    if (puntoEl) puntoEl.classList.remove("semaforo__punto--on");
-    if (nivel) {
-      tarjeta.classList.add("tarjeta-estado--" + nivel);
-      if (puntoEl) puntoEl.classList.add("semaforo__punto--on");
-    }
+    if (nivel) tarjeta.classList.add("tarjeta-estado--" + nivel);
   }
 
   // ============ Diálogo para cambiar provincia ============
@@ -455,7 +463,7 @@
         if (!r.provincia)     return mostrarError("Elige tu provincia.");
         if (!r.ciudad)        return mostrarError("Escribe tu ciudad.");
         if (r.sintomas.length === 0) return mostrarError("Marca al menos un síntoma.");
-        if (!r.lluvia)        return mostrarError("Indica el nivel de precipitaciones.");
+        if (!r.lluvia)        return mostrarError("Indica si hubo lluvias recientes.");
         guardarReporte(r);
         mostrarConfirmacion();
       });
@@ -526,7 +534,7 @@
         out.push({
           tipo: "riesgo",
           titulo: `Riesgo ALTO de ${nombre} en ${prov.nombre}`,
-          mensaje: `El modelo predice riesgo alto${pct}. Extrema las medidas: elimina criaderos, usa repelente y consulta si hay fiebre.`,
+          mensaje: `El modelo predice riesgo alto${pct}. Extrema las medidas: elimina el agua estancada en tu casa, usa repelente y consulta si hay fiebre.`,
           lugar,
           fecha: hoy,
         });
